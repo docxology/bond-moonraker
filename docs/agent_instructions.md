@@ -28,7 +28,7 @@ run, in what order, and what will reject your change.
    `mission_results.compute_mission_results` (or one of its factories). Never
    recompute a published number in a script, a figure, or the manuscript.
 6. **Never hand-author a metric in prose.** Numbers reach the manuscript as
-   `{TOKEN}` from `manuscript/config.yaml` + `manuscript_variables.py`. If you
+   `{TOKEN}` from `docs/manuscript/config.yaml` + `manuscript_variables.py`. If you
    want to state a new quantity, add the variable first, then reference the
    token.
 7. **Report what the model computes.** If a result contradicts the film, the

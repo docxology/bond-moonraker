@@ -1,6 +1,6 @@
 """Manuscript ``{{TOKEN}}`` hydration for the DRAX manuscript.
 
-Reads ``manuscript/config.yaml`` (identity, keywords, the ``mission:``
+Reads ``docs/manuscript/config.yaml`` (identity, keywords, the ``mission:``
 parameter block) and combines it with the deterministic mission results from
 :mod:`moonraker.mission_results` to produce the full ``{{TOKEN}}`` → value map
 used by the manuscript sections. Numeric metrics are ALWAYS computed — never
@@ -8,7 +8,7 @@ hand-authored in prose — so the manuscript stays accurate when config changes.
 
 No wall clock is read anywhere in this module. The manuscript's date token is
 ``MANUSCRIPT_DATE``, sourced from the committed ``paper.date`` field of
-``manuscript/config.yaml``, so regenerating the token map and the resolved
+``docs/manuscript/config.yaml``, so regenerating the token map and the resolved
 manuscript tree yields byte-identical files no matter when the generator runs.
 ``tests/test_regeneration_determinism.py`` binds that property.
 """
@@ -32,19 +32,19 @@ __all__ = [
     "write_resolved_manuscript_tree",
 ]
 
-#: Value of ``MANUSCRIPT_DATE`` when ``manuscript/config.yaml`` omits ``paper.date``.
+#: Value of ``MANUSCRIPT_DATE`` when ``docs/manuscript/config.yaml`` omits ``paper.date``.
 #: A literal placeholder rather than "today", so an undated config still
 #: regenerates byte-identically.
 UNDATED = "undated"
 
 
 def load_mission_config(project_root: Path) -> dict[str, Any]:
-    """Load the ``mission:`` parameter block from ``manuscript/config.yaml``.
+    """Load the ``mission:`` parameter block from ``docs/manuscript/config.yaml``.
 
     Falls back to :data:`MISSION_DEFAULTS` for any key the config omits, so the
     generator is robust to config edits.
     """
-    config_path = Path(project_root) / "manuscript" / "config.yaml"
+    config_path = Path(project_root) / "docs/manuscript" / "config.yaml"
     with config_path.open("r", encoding="utf-8") as fh:
         config = yaml.safe_load(fh) or {}
     mission = config.get("mission", {})
@@ -57,14 +57,14 @@ def generate_variables(
 ) -> dict[str, str]:
     """Return the full deterministic manuscript token map.
 
-    The map is a pure function of ``manuscript/config.yaml`` and the running
+    The map is a pure function of ``docs/manuscript/config.yaml`` and the running
     interpreter's identity. There is deliberately **no** ``now`` parameter and
     no wall-clock read: a date that varied per run would make the regenerated
     ``output/`` tree differ from the previous one, breaking the byte-identical
-    re-run guarantee stated in ``manuscript/06_reproducibility.md``.
+    re-run guarantee stated in ``docs/manuscript/06_reproducibility.md``.
 
     Args:
-        project_root: the package root (contains ``manuscript/`` and ``output/``).
+        project_root: the package root (contains ``docs/manuscript/`` and ``output/``).
         require_analysis_outputs: when True, raise ``FileNotFoundError`` if
             ``output/data/mission_results.json`` is absent (pipeline strict
             mode). Token values are still computed directly from the domain
@@ -84,7 +84,7 @@ def generate_variables(
             )
             raise FileNotFoundError(msg)
 
-    config_path = project_root / "manuscript" / "config.yaml"
+    config_path = project_root / "docs/manuscript" / "config.yaml"
     with config_path.open("r", encoding="utf-8") as fh:
         config = yaml.safe_load(fh) or {}
     paper = config.get("paper", {}) if isinstance(config.get("paper"), dict) else {}
@@ -148,14 +148,14 @@ def save_variables(variables: dict[str, str], out_path: Path) -> Path:
 def write_resolved_manuscript_tree(project_root: Path, variables: dict[str, str]) -> Path:
     """Substitute every ``{{TOKEN}}`` in the numbered manuscript sections.
 
-    Reads ``manuscript/[0-9]*.md`` and writes the resolved copies into
+    Reads ``docs/manuscript/[0-9]*.md`` and writes the resolved copies into
     ``output/manuscript/`` so rendering consumes substituted text (mirroring
     the exemplar pipeline without requiring infrastructure). Guide files
     (AGENTS.md, SYNTAX.md, README.md) are intentionally left untouched so their
     literal ``{{TOKEN}}`` examples cannot leak into the rendered prose.
     """
     project_root = Path(project_root)
-    src_dir = project_root / "manuscript"
+    src_dir = project_root / "docs/manuscript"
     out_dir = project_root / "output" / "manuscript"
     out_dir.mkdir(parents=True, exist_ok=True)
 
