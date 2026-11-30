@@ -28,7 +28,7 @@ def _isolated_tree(tmp_path: Path) -> Path:
     tree out of the test's blast radius.
     """
     root = tmp_path / "package"
-    for name in ("scripts", "src", "manuscript"):
+    for name in ("scripts", "src", "docs/manuscript"):
         shutil.copytree(PROJECT_ROOT / name, root / name)
     assert not (root / "output").exists()
     return root

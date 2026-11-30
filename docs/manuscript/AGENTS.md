@@ -4,10 +4,10 @@ type: "manuscript_guide"
 version: "0.2.0"
 ---
 
-# Manuscript (`manuscript/`)
+# Manuscript (`docs/manuscript/`)
 
 Agent rules for this directory. Repository-wide rules:
-[`../docs/agent_instructions.md`](../docs/agent_instructions.md).
+[`../docs/agent_instructions.md`](../agent_instructions.md).
 
 ## File roles
 

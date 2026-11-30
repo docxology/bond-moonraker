@@ -29,8 +29,8 @@ Each fact lives in exactly one place. Duplicating it is how drift starts.
 | Why a test is shaped the way it is | `testing_philosophy.md` |
 | What an agent may and may not do | `agent_instructions.md` |
 | Measured coverage / test count | `_generated/COUNTS.md` |
-| Numeric mission results | `output/data/manuscript_variables.json`, via tokens in `manuscript/` |
-| Mission parameters | `manuscript/config.yaml` → `mission:` (mirrored by `MISSION_DEFAULTS`) |
+| Numeric mission results | `output/data/manuscript_variables.json`, via tokens in `docs/manuscript/` |
+| Mission parameters | `docs/manuscript/config.yaml` → `mission:` (mirrored by `MISSION_DEFAULTS`) |
 | Remaining work | `../TODO.md` |
 
 ## Update triggers
@@ -39,7 +39,7 @@ Each fact lives in exactly one place. Duplicating it is how drift starts.
 |---|---|
 | Add or remove a module in `src/moonraker/` | `architecture.md`, root `README.md` table, `src/moonraker/__init__.py` docstring, manuscript methodology |
 | Add or remove a test file | `testing_philosophy.md` coverage table |
-| Change a mission parameter | `manuscript/config.yaml`, `MISSION_DEFAULTS`, manuscript experimental setup table |
+| Change a mission parameter | `docs/manuscript/config.yaml`, `MISSION_DEFAULTS`, manuscript experimental setup table |
 | Publish a new metric | `mission_results.compute_mission_results`, then reference the token — never type the number |
 | Change the protocol adapter's internals | `architecture.md` §MissionProvider (and stop if you are changing its *shape*) |
 | Re-run the gate | `_generated/COUNTS.md` |

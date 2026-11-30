@@ -53,7 +53,7 @@ class TestMissionParams:
         assert params["capacity_kg"] == MISSION_DEFAULTS["capacity_kg"]
 
     def test_project_root_holds_the_manuscript(self) -> None:
-        assert (figures.project_root() / "manuscript" / "config.yaml").is_file()
+        assert (figures.project_root() / "docs/manuscript" / "config.yaml").is_file()
 
 
 class TestRenderTimeline:
