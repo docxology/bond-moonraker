@@ -53,7 +53,7 @@ relax that. Everything written under `output/` is regenerable and git-ignored;
 byte-identical tree on re-run — every file, on the same interpreter and
 platform. No module on that path reads the wall clock; the manuscript's date
 token, `MANUSCRIPT_DATE`, is the committed `paper.date` from
-`manuscript/config.yaml`. `PYTHON_VERSION` and `PLATFORM` are the only tokens
+`docs/manuscript/config.yaml`. `PYTHON_VERSION` and `PLATFORM` are the only tokens
 read from the environment, so they (and only they) change across machines.
 `tests/test_regeneration_determinism.py` is the proof: it regenerates twice
 into an isolated tree and SHA-256-compares every file, and separately parses
@@ -106,7 +106,7 @@ The domain core stays importable without `bond-api` installed. Full detail:
 
 ## Manuscript discipline
 
-- Numeric metrics are injected from `manuscript/config.yaml` →
+- Numeric metrics are injected from `docs/manuscript/config.yaml` →
   `src/moonraker/manuscript_variables.py`; never hand-author a number in prose.
 - To publish a new quantity: add it to `compute_mission_results`, regenerate,
   confirm the value in `output/data/manuscript_variables.json`, then reference

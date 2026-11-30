@@ -13,7 +13,7 @@ shared by the mission ``execute()`` adapter, the manuscript token map **and**
 :mod:`moonraker.figures`, so an outcome result, its corresponding ``{{TOKEN}}``
 and the plotted figure can never disagree. Every factory takes the same
 parameter dict, so all three consumers are driven by one copy of
-``manuscript/config.yaml`` → ``mission:``.
+``docs/manuscript/config.yaml`` → ``mission:``.
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ __all__ = [
     "compute_crash",
 ]
 
-#: Fixed DRAX mission parameter set (mirrors manuscript/config.yaml -> mission:).
+#: Fixed DRAX mission parameter set (mirrors docs/manuscript/config.yaml -> mission:).
 MISSION_DEFAULTS: dict[str, Any] = {
     # Shuttle hijack timeline.
     "deadline_min": 60.0,

@@ -54,7 +54,7 @@ than the published one.** `src/moonraker/mission.py:281-285` calls
 `margin_fraction`, so it always uses the function default `0.2`
 (`src/moonraker/centrifuge.py:166`). `compute_centrifuge` passes the configured
 value (`src/moonraker/mission_results.py:147-151`). They agree today only
-because `manuscript/config.yaml:64` also says `0.2`. Reproduced today:
+because `docs/manuscript/config.yaml:64` also says `0.2`. Reproduced today:
 
 ```python
 Step(action="g_profile", params={"target_g": 6.0, "radius_m": 8.0,
@@ -86,7 +86,7 @@ and proceeds" path is exercised only through the subprocess smoke test
 (`tests/test_scripts_smoke.py:74-81`), which coverage does not see. The
 negative control exists (`:83-93`, strict mode refusing in `tmp_path`); the
 positive control does not. **Done when** a unit test builds a `tmp_path` tree
-containing a real `mission_results.json` plus `manuscript/config.yaml`, calls
+containing a real `mission_results.json` plus `docs/manuscript/config.yaml`, calls
 the function in strict mode, asserts it returns a map, and coverage on
 `manuscript_variables.py` reads 100.00%.
 **Command:** `uv run pytest tests/test_manuscript_variables.py --cov=src/moonraker/manuscript_variables.py --cov-report=term-missing -q`
@@ -101,13 +101,13 @@ over the `output/` `*.json` + `*.md` set). The single test guarding determinism
 injected a fixed `now` into both calls and so could never fail on it.
 Resolution: the wall clock was removed from the persisted path entirely. The
 token is now `MANUSCRIPT_DATE`, read from the committed `paper.date` in
-`manuscript/config.yaml`; `generate_variables()` no longer accepts a `now`
+`docs/manuscript/config.yaml`; `generate_variables()` no longer accepts a `now`
 argument. `tests/test_regeneration_determinism.py` binds the claim two ways —
 a full double regeneration into an isolated tree with a SHA-256 compare of
 every file, and an AST parse of `src/moonraker/` + `scripts/` for wall-clock
 calls carrying a positive control and a non-empty-scan-set assertion. Four
 tests were confirmed to go red when the `datetime.now()` was temporarily
-reintroduced. The prose in `manuscript/06_reproducibility.md`, `AGENTS.md`,
+reintroduced. The prose in `docs/manuscript/06_reproducibility.md`, `AGENTS.md`,
 `docs/testing_philosophy.md`, `scripts/CONVENTIONS.md` and
 `scripts/run_mission.py` now states the guarantee with its exact scope:
 `PYTHON_VERSION` and `PLATFORM` are the only environment-derived values, so
@@ -135,9 +135,9 @@ re-read `src/moonraker/mission.py:240-296` against it.
 crews at 6, with no scale note.** `sustainable_crew(5400 kg, 6 d, 2 kg/p/d)`
 = 450 is arithmetically exact (it is capacity per resupply cycle divided by
 per-capita consumption), but the prose reads as an operational claim: "sustain
-**450** crew" at `manuscript/03_results.md:43`, `manuscript/00_abstract.md:19`
-and `manuscript/04_conclusion.md:15`, against `crew: 6` at
-`manuscript/config.yaml:53`. Nothing in the manuscript reconciles the two, and
+**450** crew" at `docs/manuscript/03_results.md:43`, `docs/manuscript/00_abstract.md:19`
+and `docs/manuscript/04_conclusion.md:15`, against `crew: 6` at
+`docs/manuscript/config.yaml:53`. Nothing in the manuscript reconciles the two, and
 `ORBIT_CONSUMABLES_DAYS` is coincidentally also 450 (450 days for 6 crew),
 which makes the pair easy to misread as one number. This was flagged by the
 adversarial audit as out of that pass's scope. **Done when** the results
@@ -215,8 +215,8 @@ not own that line. **Command:** `uv run ruff format --check .` (expect rc=1,
 (15 assertions in `tests/test_centrifuge_training.py`) with **zero** call sites
 outside its own `__all__` entry. The audit's finding was resolved by *stating*
 the limitation, not by making the claim true:
-`manuscript/02_methodology.md:103-111` now says it is not part of any reported
-number, and `manuscript/07_scope_and_related_work.md:30-32` carries it as a
+`docs/manuscript/02_methodology.md:103-111` now says it is not part of any reported
+number, and `docs/manuscript/07_scope_and_related_work.md:30-32` carries it as a
 named non-modelled item. The paper is honest either way; the knob is still a
 knob that does nothing. **Done when** either (a) `compute_training` credits the
 onset rate, the published training tokens move, and a test pins the new values
@@ -237,14 +237,14 @@ hand calculation.
 **E3 — stochastic activity durations.** The hijack network is deterministic
 CPM, so `SHUTTLE_TOTAL_MIN` (57.0) has no confidence interval; this is
 currently carried as a stated scope boundary
-(`manuscript/07_scope_and_related_work.md:27-29`). A PERT three-point estimate
+(`docs/manuscript/07_scope_and_related_work.md:27-29`). A PERT three-point estimate
 per activity in `src/moonraker/shuttle_ops.py` would give one. **Done when** a
 new token reports the interval, the deterministic total is unchanged as the
 mean case, and the scope bullet is retired.
 **Command:** `uv run pytest tests/test_shuttle_ops.py tests/test_mission_results.py -q`
 
 **E4 — centrifuge remediation as a computed recommendation.**
-`manuscript/03_results.md:84-86` states the plateau that *would* pass by pointing
+`docs/manuscript/03_results.md:84-86` states the plateau that *would* pass by pointing
 the reader at `{{CENTRIFUGE_ALLOWABLE_S}}` and letting them infer the fix. A
 dedicated `compute_*` factory in `mission_results.py` returning a
 certified-by-construction profile (shortened plateau, or reduced peak) would
@@ -268,22 +268,22 @@ no signature change to `MissionOutcome`, `wall_time_s` still `0.0`, and
 
 - **Ideal two-body orbits.** No drag, no J2, no third-body, no solar radiation
   pressure, so the launch-window series never precesses and the station never
-  decays. Stated at `manuscript/07_scope_and_related_work.md:14-16`. Adding a
+  decays. Stated at `docs/manuscript/07_scope_and_related_work.md:14-16`. Adding a
   decay term would make the resupply cadence time-dependent and is a different
   paper; the closed-form, hand-auditable model is the deliberate choice.
 - **Scalar +Gz, no biodynamics.** `centrifuge` treats tolerance as a
   population-average envelope with no individual variation, no anti-G straining
   manoeuvre, no G-suit and no inter-session fatigue
-  (`manuscript/07_scope_and_related_work.md:23-26`).
+  (`docs/manuscript/07_scope_and_related_work.md:23-26`).
 - **No ascent or re-entry trajectories.** The timeline ends at docking; the
   deorbit burn is sized but not flown
-  (`manuscript/07_scope_and_related_work.md:12-13`).
+  (`docs/manuscript/07_scope_and_related_work.md:12-13`).
 - **Onset-rate credit is not in any published number.** This is the audit-forced
   softening: rather than wiring `gor_tolerance_multiplier` in (which would move
   published values), the claim was narrowed. The honest scope today is that the
   reported allowance and session count are onset-rate–**independent**, said
-  plainly at `manuscript/02_methodology.md:103-111` and listed as non-modelled
-  at `manuscript/07_scope_and_related_work.md:30-32`. The paper is accurate;
+  plainly at `docs/manuscript/02_methodology.md:103-111` and listed as non-modelled
+  at `docs/manuscript/07_scope_and_related_work.md:30-32`. The paper is accurate;
   the code carries an unused function. The remaining decision is E1 — do not
   re-litigate the *wording*.
 - **The suite writes into the package's real `output/` tree.**
@@ -383,7 +383,7 @@ remediation, crew-ceiling honesty).
 
 - **R2-4 (fixes TODO C3) — `numpy` was a declared dependency with no importer.**
   Removed `numpy>=1.24.0` from `pyproject.toml` (matplotlib supplies it
-  transitively); re-synced and the full gate passes. `manuscript/05` now lists
+  transitively); re-synced and the full gate passes. `docs/manuscript/05` now lists
   only the declared deps.
 
 - **R2-5 (fixes TODO V1) — the strict-mode guard's positive branch was the one
@@ -426,7 +426,7 @@ grep -rn "MagicMock|mocker.patch|unittest.mock" tests/  # no mocks: clean
 ### Left for a future round
 
 - **E1 (open) — `gor_tolerance_multiplier` is still a knob nothing published
-  consumes.** The honest caveat stands in `manuscript/02` and `07`. Wiring it in
+  consumes.** The honest caveat stands in `docs/manuscript/02` and `07`. Wiring it in
   would move the reported allowance/session count and re-pin hand arithmetic; it
   was left untouched this round to avoid disturbing published values.
 - **E2 (open) — multi-burn rendezvous.** `single_impulse_intercept` still raises
