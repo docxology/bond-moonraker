@@ -22,7 +22,7 @@ and one generated one.
 | `../README.md` | Purpose, film/concept mapping, every `src/` module in one line, install + test commands, the `MissionProvider` surface |
 | `../AGENTS.md` | Scope constraints, layer contract table, protocol integration, verification commands |
 | `../TODO.md` | Real remaining work and declared integration points |
-| `../manuscript/` | The paper: `00_abstract` … `07_scope_and_related_work`, `99_references`, plus `config.yaml`, `references.bib` and the `README`/`AGENTS`/`SYNTAX` guides |
+| `docs/manuscript/` | The paper: `00_abstract` … `07_scope_and_related_work`, `99_references`, plus `config.yaml`, `references.bib` and the `README`/`AGENTS`/`SYNTAX` guides |
 | `../src/README.md`, `../src/AGENTS.md`, `../src/STYLE.md` | Source-tree conventions |
 | `../tests/README.md`, `../tests/PATTERNS.md` | Test-tree conventions |
 | `../scripts/README.md`, `../scripts/CONVENTIONS.md` | Orchestrator conventions |

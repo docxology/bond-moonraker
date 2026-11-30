@@ -1,6 +1,6 @@
 # Manuscript — moonraker (mission DRAX)
 
-Repository-wide agent rules: [`../docs/agent_instructions.md`](../docs/agent_instructions.md).
+Repository-wide agent rules: [`../docs/agent_instructions.md`](../agent_instructions.md).
 This file covers manuscript-specific editing: file roles, `{{VARIABLE}}` token
 protocol, and figure references.
 
@@ -26,7 +26,7 @@ pipeline:
 
 1. `scripts/z_generate_manuscript_variables.py` calls
    `moonraker.manuscript_variables.generate_variables()`.
-2. It combines `manuscript/config.yaml` with
+2. It combines `docs/manuscript/config.yaml` with
    `moonraker/mission_results.compute_mission_results()`.
 3. The script writes `output/data/manuscript_variables.json` and resolves the
    numbered sections into `output/manuscript/`.

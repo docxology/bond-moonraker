@@ -128,7 +128,7 @@ requires **both** the per-session daily cap and the cumulative weekly cap.
 ## Composition and presentation
 
 `mission_results.py` holds `MISSION_DEFAULTS` (mirroring
-`manuscript/config.yaml` → `mission:`) and the factories `compute_schedule`,
+`docs/manuscript/config.yaml` → `mission:`) and the factories `compute_schedule`,
 `compute_orbit`, `compute_centrifuge`, `compute_transfer`, `compute_rendezvous`,
 `compute_training` and `compute_crash`, with `compute_mission_results` returning
 the flat, token-keyed result dict — assembled purely from those factories, with
@@ -142,7 +142,7 @@ plotted eight launch windows while the manuscript reported six.
 
 `manuscript_variables.py` merges config identity + the `mission:` block +
 computed results into the token map, writes it as JSON, and resolves
-`manuscript/[0-9]*.md` into `output/manuscript/`. Guide files are deliberately
+`docs/manuscript/[0-9]*.md` into `output/manuscript/`. Guide files are deliberately
 not resolved, so their literal token examples cannot leak into rendered prose.
 
 `figures.py` renders five deterministic PNGs through the headless `Agg` backend:
@@ -208,7 +208,7 @@ a module-level export is not.
 ## Data flow, end to end
 
 ```
-manuscript/config.yaml (mission:)
+docs/manuscript/config.yaml (mission:)
         │  read once by manuscript_variables.load_mission_config()
         ▼
 mission_results factories  ← MISSION_DEFAULTS fallback

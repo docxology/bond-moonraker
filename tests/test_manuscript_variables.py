@@ -16,7 +16,7 @@ from moonraker.manuscript_variables import (
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-_MANUSCRIPT = PROJECT_ROOT / "manuscript"
+_MANUSCRIPT = PROJECT_ROOT / "docs/manuscript"
 
 
 def _tokens_in(text: str) -> set[str]:
@@ -56,8 +56,8 @@ class TestGenerateVariables:
         assert variables["MANUSCRIPT_DATE"] == str(config["paper"]["date"])
 
     def test_manuscript_date_falls_back_when_config_omits_it(self, tmp_path: Path) -> None:
-        manuscript = tmp_path / "manuscript"
-        manuscript.mkdir()
+        manuscript = tmp_path / "docs/manuscript"
+        manuscript.mkdir(parents=True)
         (manuscript / "config.yaml").write_text("paper:\n  title: Moonraker\n", encoding="utf-8")
         assert generate_variables(tmp_path)["MANUSCRIPT_DATE"] == UNDATED
 
@@ -74,8 +74,8 @@ class TestLiveCrossReference:
 
 class TestStrictMode:
     def test_strict_requires_analysis_outputs(self, tmp_path: Path) -> None:
-        manuscript = tmp_path / "manuscript"
-        manuscript.mkdir()
+        manuscript = tmp_path / "docs/manuscript"
+        manuscript.mkdir(parents=True)
         (manuscript / "config.yaml").write_text("paper: {}\n", encoding="utf-8")
         with pytest.raises(FileNotFoundError):
             generate_variables(tmp_path, require_analysis_outputs=True)
@@ -88,8 +88,8 @@ class TestStrictMode:
         binding it here inside the coverage window keeps
         `manuscript_variables.py` at 100% line+branch.)
         """
-        manuscript = tmp_path / "manuscript"
-        manuscript.mkdir()
+        manuscript = tmp_path / "docs/manuscript"
+        manuscript.mkdir(parents=True)
         (manuscript / "config.yaml").write_text(
             yaml.safe_dump(
                 {
@@ -109,8 +109,8 @@ class TestStrictMode:
         assert variables["MANUSCRIPT_DATE"] == "2026-08-06"
 
     def test_draft_mode_works_without_outputs(self, tmp_path: Path) -> None:
-        manuscript = tmp_path / "manuscript"
-        manuscript.mkdir()
+        manuscript = tmp_path / "docs/manuscript"
+        manuscript.mkdir(parents=True)
         (manuscript / "config.yaml").write_text(
             yaml.safe_dump(
                 {
@@ -135,16 +135,16 @@ class TestSaveAndResolve:
         assert data == {"A": "1", "B": "2"}
 
     def test_write_resolved_tree(self, tmp_path: Path) -> None:
-        manuscript = tmp_path / "manuscript"
-        manuscript.mkdir()
+        manuscript = tmp_path / "docs/manuscript"
+        manuscript.mkdir(parents=True)
         (manuscript / "00_x.md").write_text("dur {{SHUTTLE_TOTAL_MIN}} ok\n", encoding="utf-8")
         out = write_resolved_manuscript_tree(tmp_path, {"SHUTTLE_TOTAL_MIN": "57.0"})
         resolved = (out / "00_x.md").read_text(encoding="utf-8")
         assert resolved == "dur 57.0 ok\n"
 
     def test_load_mission_config_defaults(self, tmp_path: Path) -> None:
-        manuscript = tmp_path / "manuscript"
-        manuscript.mkdir()
+        manuscript = tmp_path / "docs/manuscript"
+        manuscript.mkdir(parents=True)
         (manuscript / "config.yaml").write_text(
             "mission:\n  deadline_min: 99.0\n", encoding="utf-8"
         )

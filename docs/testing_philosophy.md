@@ -74,7 +74,7 @@ whatever the peak-g ceiling is. Its probe shortens the plateau to 1 s first, so
 test used to run against the package root, where `output/data/mission_results.json`
 had already been written by an earlier test in the same file — so "without
 outputs" was false at execution time and the assertion held whether or not
-`--allow-draft` did anything. It now copies `scripts/`, `src/` and `manuscript/`
+`--allow-draft` did anything. It now copies `scripts/`, `src/` and `docs/manuscript/`
 into a tmp tree with no `output/` at all, and is paired with a negative control
 that asserts the *strict* run fails in that same tree.
 

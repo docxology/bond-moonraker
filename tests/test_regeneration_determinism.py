@@ -1,6 +1,6 @@
 """End-to-end binding for the byte-identical re-run claim.
 
-`manuscript/06_reproducibility.md`, `AGENTS.md`, `scripts/CONVENTIONS.md` and
+`docs/manuscript/06_reproducibility.md`, `AGENTS.md`, `scripts/CONVENTIONS.md` and
 `docs/testing_philosophy.md` all state that regenerating `output/` restores a
 byte-identical tree. Until now the only test guarding that was
 ``test_deterministic_with_fixed_now``, which called ``generate_variables`` twice
@@ -98,7 +98,7 @@ def _persisted_path_modules() -> list[Path]:
 def _isolated_tree(tmp_path: Path) -> Path:
     """Copy scripts/src/manuscript into a tree with no ``output/`` of its own."""
     root = tmp_path / "package"
-    for name in ("scripts", "src", "manuscript"):
+    for name in ("scripts", "src", "docs/manuscript"):
         shutil.copytree(PROJECT_ROOT / name, root / name)
     assert not (root / "output").exists()
     return root
@@ -157,7 +157,7 @@ class TestRegenerationIsByteIdentical:
 
         root = _isolated_tree(tmp_path)
         _regenerate(root)
-        config = yaml.safe_load((root / "manuscript" / "config.yaml").read_text(encoding="utf-8"))
+        config = yaml.safe_load((root / "docs/manuscript" / "config.yaml").read_text(encoding="utf-8"))
         expected = str(config["paper"]["date"])
         persisted = json.loads(
             (root / "output" / "data" / "manuscript_variables.json").read_text(encoding="utf-8")
@@ -203,6 +203,6 @@ class TestNoWallClockInPersistedPath:
             )
         assert not offenders, (
             "wall-clock call on the path that writes output/ — this breaks the "
-            "byte-identical re-run claim in manuscript/06_reproducibility.md: "
+            "byte-identical re-run claim in docs/manuscript/06_reproducibility.md: "
             f"{offenders}"
         )

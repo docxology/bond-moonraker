@@ -81,7 +81,7 @@ The first seven are the pure domain core: stdlib only, no `bond_api`, no
 src/moonraker/     seven pure domain modules + composition, adapter, presentation
 scripts/           one thin CLI per mission phase, plus the flagship runner
 tests/             per-module + protocol + smoke tests (zero mocks)
-manuscript/        config.yaml, references.bib, tokenised DRAX sections
+docs/manuscript/        config.yaml, references.bib, tokenised DRAX sections
 docs/              architecture, agent instructions, testing philosophy
 output/            regenerable artifacts (git-ignored, never hand-edited)
 ```

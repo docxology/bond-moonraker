@@ -3,7 +3,7 @@
 
 Runs the five-stage BOND-API mission, recomputes the deterministic mission
 results, writes ``output/data/mission_results.json``, and renders all five
-figures. The mission parameters are read once from ``manuscript/config.yaml``
+figures. The mission parameters are read once from ``docs/manuscript/config.yaml``
 and handed to both the result computation and the figures, so the JSON, the
 manuscript tokens and the PNGs are all driven by the same numbers. Everything
 written under ``output/`` is regenerable and git-ignored, and no wall clock is

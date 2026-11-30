@@ -16,7 +16,7 @@ Five deterministic matplotlib figures:
 **Every number these figures plot comes from
 :mod:`moonraker.mission_results`.** No figure re-declares a mission parameter
 and none recomputes a published metric: each generator resolves its parameters
-through :func:`mission_params` — which reads ``manuscript/config.yaml`` →
+through :func:`mission_params` — which reads ``docs/manuscript/config.yaml`` →
 ``mission:`` via :func:`moonraker.manuscript_variables.load_mission_config`,
 the same reader the token map uses — and then calls the canonical factories.
 Editing ``config.yaml`` therefore moves the prose tokens and the figures
@@ -65,7 +65,7 @@ __all__ = [
 
 
 def project_root() -> Path:
-    """Return the package root (the directory holding ``manuscript/``)."""
+    """Return the package root (the directory holding ``docs/manuscript/``)."""
     return Path(__file__).resolve().parents[2]
 
 
@@ -74,7 +74,7 @@ def mission_params(
 ) -> dict[str, Any]:
     """Return the mission parameter set a figure should plot.
 
-    With no argument the parameters are read from ``manuscript/config.yaml`` —
+    With no argument the parameters are read from ``docs/manuscript/config.yaml`` —
     the single source of truth shared with the manuscript token map — falling
     back to :data:`~moonraker.mission_results.MISSION_DEFAULTS` for keys the
     config omits. An explicit ``params`` dict (used by tests and by callers
