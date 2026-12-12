@@ -4,7 +4,7 @@ Repository-wide agent rules: [`../docs/agent_instructions.md`](../agent_instruct
 This file covers manuscript-specific editing: file roles, `{{VARIABLE}}` token
 protocol, and figure references.
 
-## File inventory
+## Sections
 
 | File | Role | Tokens |
 |---|---|---|
@@ -18,6 +18,8 @@ protocol, and figure references.
 | `07_scope_and_related_work.md` | Explicit non-goals + a model→module→source table | `SHUTTLE_TOTAL_MIN` |
 | `99_references.md` | Bibliography | — |
 | `config.yaml` | Paper identity + `mission:` parameter block (source of truth) | — |
+
+`config.yaml` is a sidecar, not a numbered section.
 
 ## Token protocol
 
@@ -56,3 +58,16 @@ beside the words "comfortably inside the tolerance envelope".
 
 Refer to figures with Pandoc-crossref `[@fig:timeline]` and the markdown image
 syntax `![caption](../output/figures/NAME.png){#fig:label}`.
+
+## Render
+
+Prerequisites: Python 3.11+ with `uv`; Pandoc 3.x and XeLaTeX for the PDF.
+
+```bash
+uv run python scripts/run_mission.py
+uv run python scripts/z_generate_manuscript_variables.py
+```
+
+Writes `output/data/mission_results.json`, `output/data/manuscript_variables.json`,
+the five figures to `output/figures/`, and the token-resolved sections to
+`output/manuscript/`. Build the PDF from `output/manuscript/` with Pandoc.
