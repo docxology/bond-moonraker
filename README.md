@@ -146,6 +146,11 @@ This surface is **frozen**: `bond-cli`, the coordinator and the orchestrator
 consume it across packages. Deepen inside the package; do not rename or reshape
 the seam.
 
+## Documentation
+
+See [`docs/README.md`](docs/README.md) for the documentation index and
+[`docs/manuscript/README.md`](docs/manuscript/README.md) for manuscript editing.
+
 ## License
 
 MIT.
