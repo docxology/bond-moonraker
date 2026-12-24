@@ -31,7 +31,7 @@ uv sync --extra dev     # installs deps + the vendored bond-api (vendor/bond-api
 ```
 
 Re-run after any `pyproject.toml` edit; a fresh scaffold's `.venv` has no deps.
-The package targets Python 3.10+ and is standalone (see `STANDALONE.md`): there
+The package targets Python 3.11+ and is standalone (see `STANDALONE.md`): there
 is no `infrastructure/` import anywhere in `src/`.
 
 ## Run

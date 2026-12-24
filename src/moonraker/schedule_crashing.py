@@ -7,10 +7,13 @@ module implements the classic project-crashing trade-off:
 
 * :class:`CrashableActivity` — a phase with a normal duration, a minimum
   (crashed) duration and a linear cost per minute saved.
-* :func:`crash_schedule` — the deterministic greedy crash: repeatedly locate
-  the current critical path (via the CPM core in :mod:`moonraker.shuttle_ops`),
-  pick the cheapest still-crashable critical activity, and crash it one minute
-  at a time until the deadline is met or no further compression is possible.
+* :func:`crash_schedule` — the deterministic **minimum-cost** crash: at each
+  step it solves a minimum s-t cut over the current critical network (activity
+  capacities are the per-minute crash costs), crashes every activity in that
+  cheapest cut together until the project shortens or a new path turns
+  critical, and repeats until the deadline is met or no compression is left.
+  This charges for a shared activity *once* whether one or several critical
+  paths pass through it.
 * :data:`DRAX_CRASH_OPTIONS` — the canonical crashable version of the DRAX
   hijack timeline. It is *derived* from
   :data:`moonraker.shuttle_ops.DRAX_HIJACK_TIMELINE` rather than re-typed:
@@ -26,6 +29,7 @@ CPM solver with :mod:`moonraker.shuttle_ops`.
 
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass
 
 from .shuttle_ops import (
@@ -130,7 +134,13 @@ def crash_schedule(
     activities: tuple[CrashableActivity, ...],
     deadline_min: float,
 ) -> CrashResult:
-    """Crash the cheapest critical activities until the deadline is met.
+    """Crash the network at minimum cost until the deadline is met.
+
+    Each step takes the minimum s-t cut of the current critical network (with
+    activity crash costs as capacities) and crashes every activity in that cut
+    together, so an activity lying on several critical paths is paid for once.
+    The step stops early if a new path is about to turn critical, and the CPM
+    is re-solved before the next cut.
 
     Args:
         activities: the crashable phases (all names unique).
@@ -172,22 +182,23 @@ def crash_schedule(
     schedule = _base_schedule()
     original = schedule.total_duration_min
     total_cost = 0.0
+    costs = {a.name: float(a.cost_per_min) for a in activities}
 
-    while schedule.total_duration_min > deadline_min:
-        critical_crashable: list[str] = []
-        for name in schedule.critical_activities:
-            if remaining[name] > 1e-9:
-                critical_crashable.append(name)
-        if not critical_crashable:
+    while schedule.total_duration_min - deadline_min > 1e-9:
+        cut = _min_cut_activities(schedule.critical_chains, remaining, costs)
+        if not cut:
             break
-        cheapest = min(
-            critical_crashable,
-            key=lambda n: (activities_by_name(activities, n).cost_per_min, n),
+        step = min(
+            schedule.total_duration_min - deadline_min,
+            *(remaining[name] for name in cut),
         )
-        step = min(1.0, remaining[cheapest], schedule.total_duration_min - deadline_min)
-        crashed[cheapest] += step
-        remaining[cheapest] -= step
-        total_cost += step * activities_by_name(activities, cheapest).cost_per_min
+        non_critical_slack = [value for value in schedule.slack.values() if value > 1e-9]
+        if non_critical_slack:
+            step = min(step, min(non_critical_slack))
+        for name in cut:
+            crashed[name] += step
+            remaining[name] = max(0.0, remaining[name] - step)
+            total_cost += step * costs[name]
         schedule = _base_schedule()
 
     final_duration = schedule.total_duration_min
@@ -196,13 +207,105 @@ def crash_schedule(
         final_duration_min=final_duration,
         total_cost=total_cost,
         crashed={name: round(minutes, 4) for name, minutes in crashed.items() if minutes > 1e-9},
-        feasible=bool(final_duration <= deadline_min),
+        feasible=bool(final_duration <= deadline_min + 1e-9),
         final_critical_activities=schedule.critical_activities,
     )
 
 
+#: Infinite edge capacity in the min-cut network. Any cut containing one is
+#: treated as infeasible (no activity left to crash).
+_INF_CAP = 1e12
+
+#: Numerical tolerance for residual-capacity comparisons.
+_FLOW_EPS = 1e-12
+
+
+def _min_cut_activities(
+    chains: tuple[tuple[str, ...], ...],
+    remaining: dict[str, float],
+    cost_per_min: dict[str, float],
+) -> list[str]:
+    """Return the activities in the cheapest cut of the critical network.
+
+    Every critical activity is split into an ``in`` and an ``out`` node joined
+    by an edge whose capacity is its per-minute crash cost (or an effectively
+    infinite capacity when it cannot be crashed further). Tight dependency
+    edges carry infinite capacity, so an s-t cut can only sever activity
+    edges: it is exactly a set whose simultaneous shortening by one minute
+    shortens every critical path by one minute. An empty list means no finite
+    cut exists — compression is exhausted.
+    """
+    critical = sorted({name for chain in chains for name in chain})
+    if not critical:
+        return []
+    source = ("__source__",)
+    sink = ("__sink__",)
+    graph: dict[tuple[str, ...], dict[tuple[str, ...], float]] = {}
+
+    def add_edge(start: tuple[str, ...], end: tuple[str, ...], capacity: float) -> None:
+        graph.setdefault(start, {})
+        graph.setdefault(end, {})
+        graph[start][end] = graph[start].get(end, 0.0) + capacity
+        graph[end].setdefault(start, 0.0)
+
+    for name in critical:
+        capacity = cost_per_min[name] if remaining[name] > _FLOW_EPS else _INF_CAP
+        add_edge(("in", name), ("out", name), capacity)
+
+    for chain in chains:
+        for pred, succ in zip(chain, chain[1:], strict=False):
+            add_edge(("out", pred), ("in", succ), _INF_CAP)
+        if chain:
+            add_edge(source, ("in", chain[0]), _INF_CAP)
+            add_edge(("out", chain[-1]), sink, _INF_CAP)
+
+    # Edmonds-Karp max flow on the small split-activity graph.
+    flow = 0.0
+    while True:
+        parent: dict[tuple[str, ...], tuple[str, ...] | None] = {source: None}
+        queue: deque[tuple[str, ...]] = deque([source])
+        while queue and sink not in parent:
+            node = queue.popleft()
+            for neighbor, capacity in graph[node].items():
+                if capacity > _FLOW_EPS and neighbor not in parent:
+                    parent[neighbor] = node
+                    queue.append(neighbor)
+        if sink not in parent:
+            break
+        bottleneck = float("inf")
+        node = sink
+        while node != source:
+            predecessor = parent[node]
+            assert predecessor is not None
+            bottleneck = min(bottleneck, graph[predecessor][node])
+            node = predecessor
+        node = sink
+        while node != source:
+            predecessor = parent[node]
+            assert predecessor is not None
+            graph[predecessor][node] -= bottleneck
+            graph[node][predecessor] = graph[node].get(predecessor, 0.0) + bottleneck
+            node = predecessor
+        flow += bottleneck
+
+    if flow >= _INF_CAP / 2.0:
+        return []
+
+    reachable: set[tuple[str, ...]] = {source}
+    reachable_queue: deque[tuple[str, ...]] = deque([source])
+    while reachable_queue:
+        node = reachable_queue.popleft()
+        for neighbor, capacity in graph[node].items():
+            if capacity > _FLOW_EPS and neighbor not in reachable:
+                reachable.add(neighbor)
+                reachable_queue.append(neighbor)
+    return [
+        name for name in critical if ("in", name) in reachable and ("out", name) not in reachable
+    ]
+
+
 def activities_by_name(activities: tuple[CrashableActivity, ...], name: str) -> CrashableActivity:
-    """Return the crashable activity with ``name`` (used by the greedy loop)."""
+    """Return the crashable activity with ``name``."""
     for activity in activities:
         if activity.name == name:
             return activity

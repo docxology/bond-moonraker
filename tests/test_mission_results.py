@@ -2,7 +2,12 @@
 
 import pytest
 
-from moonraker.mission_results import MISSION_DEFAULTS, compute_mission_results
+from moonraker.mission_results import (
+    MISSION_DEFAULTS,
+    compute_centrifuge,
+    compute_mission_results,
+    compute_remediation,
+)
 
 
 class TestComputeMissionResults:
@@ -105,6 +110,16 @@ class TestComputeMissionResults:
         assert results["REMEDIATION_REDUCTION_S"] == pytest.approx(
             results["CENTRIFUGE_EXCEEDANCE_S"]
         )
+
+    def test_remediation_is_certified_for_every_supported_target_g(self) -> None:
+        """Rounding the plateau must never push it above the governing allowance."""
+        for target_g in (1.5, 3.5, 4.1, 6.0, 8.7, 9.0):
+            params = {**MISSION_DEFAULTS, "centrifuge_target_g": target_g}
+            allowable = compute_centrifuge(params)["allowable_s"]
+            remediation = compute_remediation(params)
+            assert remediation["safe"] is True, target_g
+            assert remediation["sustain_s"] <= allowable, target_g
+            assert remediation["profile"].sustain_duration_s <= allowable, target_g
 
     def test_defaults_feasible(self) -> None:
         results = compute_mission_results()

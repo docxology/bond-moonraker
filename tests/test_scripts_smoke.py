@@ -55,6 +55,7 @@ class TestPhaseScripts:
         result = _run("execute.py")
         assert result.returncode == 0
         assert "DRAX mission results" in result.stdout
+        assert "mission feasible: yes" in result.stdout
 
     def test_debrief(self) -> None:
         result = _run("debrief.py")
@@ -78,6 +79,8 @@ class TestExecuteReadsConfig:
         printed = json.loads(executed.stdout.split("DRAX mission results:\n", 1)[1])
         assert printed["SHUTTLE_FEASIBLE"] == "no"
         assert printed["SHUTTLE_MARGIN_MIN"] == -27.0
+        assert f"mission feasible: {printed['SHUTTLE_FEASIBLE']}" in executed.stdout
+        assert f"mission margin min: {printed['SHUTTLE_MARGIN_MIN']}" in executed.stdout
 
         published_run = _run("run_mission.py", cwd=root)
         assert published_run.returncode == 0, published_run.stderr
@@ -85,6 +88,10 @@ class TestExecuteReadsConfig:
             (root / "output" / "data" / "mission_results.json").read_text(encoding="utf-8")
         )
         assert printed == published
+        assert f"DRAX mission feasible: {published['SHUTTLE_FEASIBLE']}" in published_run.stdout
+        assert (
+            f"DRAX mission margin min: {published['SHUTTLE_MARGIN_MIN']}" in published_run.stdout
+        )
 
 
 class TestRunMission:
@@ -115,8 +122,10 @@ class TestManifestGeneration:
         """
         root = _isolated_tree(tmp_path)
         result = _run("z_generate_manuscript_variables.py", cwd=root)
-        assert result.returncode != 0
-        assert "strict mode requires" in (result.stderr + result.stdout)
+        assert result.returncode == 2
+        assert "strict mode requires" in result.stderr
+        assert "scripts/run_mission.py" in result.stderr
+        assert "Traceback" not in result.stderr + result.stdout
 
     def test_z_generate_allow_draft_without_outputs(self, tmp_path: Path) -> None:
         """``--allow-draft`` succeeds in the same tree the strict run refuses."""

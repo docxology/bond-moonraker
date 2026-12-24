@@ -47,7 +47,8 @@ def main() -> int:
     figures.render_hohmann_figure(params=params)
     figures.render_training_figure(params=params)
 
-    print(f"DRAX mission success: {outcomes_stack.outcome.success}")
+    print(f"DRAX mission feasible: {results['SHUTTLE_FEASIBLE']}")
+    print(f"DRAX mission margin min: {results['SHUTTLE_MARGIN_MIN']}")
     print(f"steps: {outcomes_stack.outcome.results.get('steps_completed')}")
     print(f"input hash: {outcomes_stack.outcome.provenance.input_hash[:16]}...")
     print("artifacts written under output/data and output/figures")

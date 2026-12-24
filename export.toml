@@ -1,2 +1,2 @@
 [template_export]
-cross_root_dependencies = ["infrastructure"]
+cross_root_dependencies = []

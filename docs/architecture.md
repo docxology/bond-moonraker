@@ -47,11 +47,12 @@ point of no return. `DRAX_HIJACK_TIMELINE` is the canonical eight-phase network.
 ### `schedule_crashing.py` — buying the deadline down
 
 `CrashableActivity` adds a crash duration and a linear cost per minute to each
-phase. `crash_schedule` re-solves the CPM after every step, picks the cheapest
-still-crashable activity **currently carrying zero slack**, and crashes it one
-minute at a time — re-solving each round because compressing one path can hand
-criticality to another. It returns a `CrashResult` carrying the original and
-final durations, the total cost, the per-activity minutes bought, the final
+phase. `crash_schedule` re-solves the CPM after every step, takes the minimum
+s-t cut of the current critical network with activity crash costs as
+capacities, and crashes **every activity in that cut together** — charging a
+shared critical activity once rather than once per path — until the deadline is
+met or no finite cut remains. It returns a `CrashResult` carrying the original
+and final durations, the total cost, the per-activity minutes bought, the final
 zero-slack activity set, and a `feasible` flag that is False when even a
 fully-crashed network cannot reach the deadline. `DRAX_CRASH_OPTIONS` is
 **derived** from `DRAX_HIJACK_TIMELINE` by `_crashable_from_timeline`: durations
