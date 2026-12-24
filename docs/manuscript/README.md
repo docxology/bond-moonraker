@@ -57,7 +57,8 @@ beside the words "comfortably inside the tolerance envelope".
 | `#fig:training` | `training_weekly_load.png` | `moonraker.figures.render_training_figure` |
 
 Refer to figures with Pandoc-crossref `[@fig:timeline]` and the markdown image
-syntax `![caption](../output/figures/NAME.png){#fig:label}`.
+syntax `![caption](../figures/NAME.png){#fig:label}` (the path is relative to
+the rendered `output/manuscript/` directory).
 
 ## Render
 

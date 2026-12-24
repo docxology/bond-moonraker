@@ -1,5 +1,6 @@
 """Subprocess smoke tests for the DRAX scripts (thin CLIs)."""
 
+import json
 import shutil
 import subprocess
 import sys
@@ -59,6 +60,31 @@ class TestPhaseScripts:
         result = _run("debrief.py")
         assert result.returncode == 0
         assert "lessons:" in result.stdout
+
+
+class TestExecuteReadsConfig:
+    def test_config_edit_moves_execute_verdict_to_the_canonical_results(
+        self, tmp_path: Path
+    ) -> None:
+        """An edited ``config.yaml`` moves ``execute.py`` and the published JSON alike."""
+        root = _isolated_tree(tmp_path)
+        config = root / "docs" / "manuscript" / "config.yaml"
+        config.write_text(
+            config.read_text(encoding="utf-8").replace("deadline_min: 60.0", "deadline_min: 30.0"),
+            encoding="utf-8",
+        )
+        executed = _run("execute.py", cwd=root)
+        assert executed.returncode == 0, executed.stderr
+        printed = json.loads(executed.stdout.split("DRAX mission results:\n", 1)[1])
+        assert printed["SHUTTLE_FEASIBLE"] == "no"
+        assert printed["SHUTTLE_MARGIN_MIN"] == -27.0
+
+        published_run = _run("run_mission.py", cwd=root)
+        assert published_run.returncode == 0, published_run.stderr
+        published = json.loads(
+            (root / "output" / "data" / "mission_results.json").read_text(encoding="utf-8")
+        )
+        assert printed == published
 
 
 class TestRunMission:

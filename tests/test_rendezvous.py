@@ -101,11 +101,36 @@ class TestSingleImpulseIntercept:
         assert impulse > 0.0
 
     def test_singular_times_raise(self) -> None:
-        # t=0 and full-period geometry have no single-impulse intercept.
+        # t=0 and full-period geometry have no single-impulse intercept; the
+        # half-period geometry is also singular in the cross-track channel.
         with pytest.raises(ValueError):
             single_impulse_intercept(N, 0.0, (0.5, 2.0, 0.0))
         with pytest.raises(ValueError):
             single_impulse_intercept(N, PERIOD, (0.5, 2.0, 0.0))
+        with pytest.raises(ValueError):
+            single_impulse_intercept(N, PERIOD / 2.0, (0.5, 2.0, 0.0))
+
+    def test_near_period_geometry_raises(self) -> None:
+        for dt in (1e-3, 1e-5, 1e-8):
+            with pytest.raises(ValueError):
+                single_impulse_intercept(N, PERIOD - dt, (0.5, 2.0, 0.0))
+
+    def test_accepted_impulse_is_bounded_by_orbital_speed(self) -> None:
+        # 0.1 s before a full period is not singular; the answer is finite and
+        # cannot exceed the reference orbit's circular speed.
+        impulse, _ = single_impulse_intercept(N, PERIOD - 0.1, (0.5, 2.0, 0.0))
+        orbital_speed = (EARTH_MU_KM3_S2 * N) ** (1.0 / 3.0)
+        assert math.isfinite(impulse)
+        assert impulse <= orbital_speed
+
+    def test_singularity_decision_is_scale_invariant(self) -> None:
+        # A phase-equivalent geometry makes the same accept/reject decision at
+        # any positive mean motion, because the guard is dimensionless.
+        for n in (N, 2.0 * N):
+            impulse, _ = single_impulse_intercept(n, (math.pi / 2.0) / n, (0.5, 2.0, 0.0))
+            assert math.isfinite(impulse)
+            with pytest.raises(ValueError):
+                single_impulse_intercept(n, (2.0 * math.pi - 1e-8) / n, (0.5, 2.0, 0.0))
 
     def test_validation(self) -> None:
         with pytest.raises(ValueError):

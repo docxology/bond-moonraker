@@ -15,7 +15,7 @@ and generator in sync.
 Reference figures with a markdown image and a label:
 
 ```markdown
-![The shuttle-hijack critical-path Gantt chart.](../output/figures/timeline_critical_path.png){#fig:timeline}
+![The shuttle-hijack critical-path Gantt chart.](../figures/timeline_critical_path.png){#fig:timeline}
 ```
 
 Then cite in prose with `@fig:timeline` (narrative) or `[@fig:orbit]`
@@ -23,9 +23,9 @@ Then cite in prose with `@fig:timeline` (narrative) or `[@fig:orbit]`
 
 | Label | File |
 |---|---|
-| `#fig:timeline` | `../output/figures/timeline_critical_path.png` |
-| `#fig:orbit` | `../output/figures/orbit_period_windows.png` |
-| `#fig:centrifuge` | `../output/figures/centrifuge_g_profile.png` |
+| `#fig:timeline` | `../figures/timeline_critical_path.png` |
+| `#fig:orbit` | `../figures/orbit_period_windows.png` |
+| `#fig:centrifuge` | `../figures/centrifuge_g_profile.png` |
 
 ## Citations
 

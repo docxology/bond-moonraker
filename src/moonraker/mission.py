@@ -222,6 +222,12 @@ class MissionProvider:  # noqa: N801 — name fixed by the discovery contract
         ``centrifuge_radius_m``) are normalised by :func:`_normalise_params`, so
         neither spelling is silently dropped.
 
+        The frozen protocol supplies parameters through the plan, not through
+        ``docs/manuscript/config.yaml``: the provider therefore executes the
+        plan's parameters over ``MISSION_DEFAULTS``. The per-phase CLIs and the
+        flagship runner are the paths that load ``config.yaml`` and pass it to
+        :func:`~moonraker.mission_results.compute_mission_results`.
+
         Raises:
             ValueError: when a step names an action this provider cannot run.
                 A silently-skipped step would inflate ``steps_completed`` and

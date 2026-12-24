@@ -36,7 +36,7 @@ listed paths can be walked end to end. Against the
 {{CONFIG_DEADLINE_MIN}}-minute point of no return the plan is
 **{{SHUTTLE_FEASIBLE}}**, with a margin of **{{SHUTTLE_MARGIN_MIN}} minutes**.
 
-![The shuttle-hijack critical-path Gantt chart.](../output/figures/timeline_critical_path.png){#fig:timeline}
+![The shuttle-hijack critical-path Gantt chart.](../figures/timeline_critical_path.png){#fig:timeline}
 
 If the operation must complete in **{{CRASH_DEADLINE_MIN}} minutes**, schedule
 crashing compresses the plan to **{{CRASH_FINAL_MIN}} minutes** — saving
@@ -68,7 +68,7 @@ and the station's own crew is the far smaller {{CONFIG_CREW}}. It is also
 deliberately distinct from the {{ORBIT_CONSUMABLES_DAYS}}-day stores figure:
 the two only coincide at the shipped cadence and crew.
 
-![Orbital period versus altitude with the DRAX station's launch windows.](../output/figures/orbit_period_windows.png){#fig:orbit}
+![Orbital period versus altitude with the DRAX station's launch windows.](../figures/orbit_period_windows.png){#fig:orbit}
 
 ### Resupply transfer and rendezvous
 
@@ -90,7 +90,7 @@ So the propellant is
 Clohessy–Wiltshire approach needs a **{{RENDEZVOUS_IMPULSE_M_S}} m/s**
 corrective impulse over **{{RENDEZVOUS_TIME_S}} s**.
 
-![The Hohmann resupply transfer geometry.](../output/figures/hohmann_transfer.png){#fig:hohmann}
+![The Hohmann resupply transfer geometry.](../figures/hohmann_transfer.png){#fig:hohmann}
 
 ## Centrifuge g-force profile and training regimen
 
@@ -123,6 +123,6 @@ Each session accumulates
 **{{TRAINING_FEASIBLE}}**, and the caps admit **{{TRAINING_RECOMMENDED}}**
 sessions per week.
 
-![The centrifuge g-level profile with the g-duration tolerance envelope.](../output/figures/centrifuge_g_profile.png){#fig:centrifuge}
+![The centrifuge g-level profile with the g-duration tolerance envelope.](../figures/centrifuge_g_profile.png){#fig:centrifuge}
 
-![Weekly centrifuge training load against the exposure caps.](../output/figures/training_weekly_load.png){#fig:training}
+![Weekly centrifuge training load against the exposure caps.](../figures/training_weekly_load.png){#fig:training}

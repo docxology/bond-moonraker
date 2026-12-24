@@ -2,6 +2,7 @@
 
 import json
 import re
+import shutil
 from pathlib import Path
 
 import pytest
@@ -151,3 +152,32 @@ class TestSaveAndResolve:
         cfg = load_mission_config(tmp_path)
         assert cfg["deadline_min"] == 99.0
         assert cfg["capacity_kg"] == 5400.0  # default fallback
+
+
+class TestResolvedFigureLinks:
+    def test_every_image_link_resolves_from_the_render_dir(self, tmp_path: Path) -> None:
+        from moonraker import figures
+
+        root = tmp_path / "package"
+        shutil.copytree(_MANUSCRIPT, root / "docs" / "manuscript")
+        out_figures = root / "output" / "figures"
+        out_figures.mkdir(parents=True)
+        params = load_mission_config(PROJECT_ROOT)
+        for render, filename in (
+            (figures.render_timeline_figure, "timeline_critical_path.png"),
+            (figures.render_orbit_figure, "orbit_period_windows.png"),
+            (figures.render_centrifuge_figure, "centrifuge_g_profile.png"),
+            (figures.render_hohmann_figure, "hohmann_transfer.png"),
+            (figures.render_training_figure, "training_weekly_load.png"),
+        ):
+            render(out_figures / filename, params=params)
+
+        out_dir = write_resolved_manuscript_tree(root, generate_variables(PROJECT_ROOT))
+        links = [
+            link
+            for section in sorted(out_dir.glob("[0-9]*.md"))
+            for link in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", section.read_text(encoding="utf-8"))
+        ]
+        assert links, "the manuscript embeds no figures"
+        missing = [link for link in links if not (out_dir / link).resolve().is_file()]
+        assert not missing, f"figure links do not resolve from {out_dir}: {missing}"
