@@ -157,7 +157,9 @@ class TestRegenerationIsByteIdentical:
 
         root = _isolated_tree(tmp_path)
         _regenerate(root)
-        config = yaml.safe_load((root / "docs/manuscript" / "config.yaml").read_text(encoding="utf-8"))
+        config = yaml.safe_load(
+            (root / "docs/manuscript" / "config.yaml").read_text(encoding="utf-8")
+        )
         expected = str(config["paper"]["date"])
         persisted = json.loads(
             (root / "output" / "data" / "manuscript_variables.json").read_text(encoding="utf-8")

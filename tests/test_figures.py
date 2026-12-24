@@ -141,6 +141,20 @@ class TestRenderCentrifuge:
         )
         assert base != moved
 
+    def test_tolerance_envelope_uses_a_g_axis(self) -> None:
+        """The envelope is a function of peak g, not time, and must not share the time axis."""
+        fig = figures._build_centrifuge_figure()
+        try:
+            time_ax, envelope_ax = fig.axes
+            assert time_ax.get_xlabel() == "Time (s)"
+            assert "g" in envelope_ax.get_xlabel().lower()
+            envelope_x = list(envelope_ax.lines[0].get_xdata())
+            assert min(envelope_x) >= 0.5
+            assert max(envelope_x) <= 10.0
+            assert all(list(line.get_xdata()) != envelope_x for line in time_ax.lines)
+        finally:
+            plt.close(fig)
+
 
 class TestRenderHohmann:
     def test_renders_png(self, tmp_path: Path) -> None:

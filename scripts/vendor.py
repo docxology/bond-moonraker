@@ -56,6 +56,21 @@ def default_module_path(distribution: str) -> str:
     return f"src/{distribution.replace('-', '_')}"
 
 
+def is_ignored_copy_path(relative: Path) -> bool:
+    """Whether a path under a vendored copy is a build artefact, not a copied file.
+
+    Python writes ``__pycache__/*.pyc`` the moment a vendored module is
+    imported, and setuptools writes ``build/`` and ``*.egg-info/``. None of
+    those are part of the upstream source tree, so they must neither be
+    recorded nor treated as copy drift.
+    """
+    if "__pycache__" in relative.parts or relative.suffix == ".pyc":
+        return True
+    if "build" in relative.parts:
+        return True
+    return any(part.endswith(".egg-info") for part in relative.parts)
+
+
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -117,7 +132,11 @@ class Manifest:
         tree = self.directory / self.module_path
         if not tree.is_dir():
             raise SystemExit(f"{tree} does not exist; the copy is incomplete")
-        found = [path for path in tree.rglob("*") if path.is_file()]
+        found = [
+            path
+            for path in tree.rglob("*")
+            if path.is_file() and not is_ignored_copy_path(path.relative_to(self.directory))
+        ]
         return sorted(str(path.relative_to(self.directory)) for path in found)
 
     def note_text(self) -> str:
@@ -290,7 +309,11 @@ def refresh_from(
     manifest.sha = source_sha(source, given)
     wanted = [name for name in METADATA_FILES if (source / name).is_file()]
     tree = source / manifest.module_path
-    wanted += sorted(str(path.relative_to(source)) for path in tree.rglob("*") if path.is_file())
+    wanted += sorted(
+        str(path.relative_to(source))
+        for path in tree.rglob("*")
+        if path.is_file() and not is_ignored_copy_path(path.relative_to(source))
+    )
     for name in wanted:
         destination = manifest.directory / name
         destination.parent.mkdir(parents=True, exist_ok=True)

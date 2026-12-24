@@ -21,6 +21,7 @@ The module is infrastructure-free (stdlib ``math`` only) and deterministic.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from .centrifuge import TrainingProfile
@@ -93,15 +94,25 @@ def profile_exposure(profile: TrainingProfile, baseline_g: float = 1.0) -> float
     """Return the g·s exposure of a sampled :class:`TrainingProfile`.
 
     The sampling step is derived from the profile's time samples; profiles with
-    fewer than two samples are rejected (no step can be measured).
+    fewer than two samples are rejected (no step can be measured). Every
+    timestamp must be finite and strictly increasing, and the spacing must be
+    uniform so that a single ``dt`` represents every interval.
     """
     if not isinstance(profile, TrainingProfile):
         raise ValueError("profile must be a TrainingProfile")
-    if len(profile.time_s) < 2:
+    time_s = profile.time_s
+    if len(time_s) < 2:
         raise ValueError("profile must contain at least two samples to measure exposure")
-    dt = profile.time_s[1] - profile.time_s[0]
-    if dt <= 0:
+    if not all(math.isfinite(t) for t in time_s):
+        raise ValueError("profile time samples must be finite")
+    if any(b <= a for a, b in zip(time_s, time_s[1:], strict=False)):
         raise ValueError("profile time samples must be strictly increasing")
+    dt = time_s[1] - time_s[0]
+    if any(
+        not math.isclose(b - a, dt, rel_tol=1e-9, abs_tol=1e-12)
+        for a, b in zip(time_s, time_s[1:], strict=False)
+    ):
+        raise ValueError("profile time samples must be uniformly spaced")
     return exposure_g_seconds(profile.g_levels, dt_s=dt, baseline_g=baseline_g)
 
 

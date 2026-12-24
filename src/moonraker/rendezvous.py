@@ -35,8 +35,15 @@ __all__ = [
 #: A relative state in the LVLH frame (x, y, z, vx, vy, vz).
 CWState = tuple[float, float, float, float, float, float]
 
-#: Numerical guard for singular-intercept geometry.
-_EPS = 1e-12
+#: Dimensionless tolerance on the in-plane determinant of the CW
+#: position-to-velocity block. The determinant has units of ``time**2`` and
+#: scales with ``1 / n**2``, so it is multiplied by ``n**2`` before comparison;
+#: a phase-equivalent geometry then makes the same accept/reject decision at
+#: any mean motion.
+_DET_EPS = 1e-6
+
+#: Dimensionless tolerance on ``sin(n * t)`` for the cross-track solve.
+_SIN_EPS = 1e-12
 
 
 def mean_motion(r_km: float, mu: float = EARTH_MU_KM3_S2) -> float:
@@ -161,13 +168,15 @@ def single_impulse_intercept(
     ar_x = (4 - 3 * c) * x0
     ar_y = 6 * (s - nt) * x0 + y0
 
-    det_inplane = (s * (4 * s - 3 * nt) + 4 * (1 - c) * (1 - c)) / (n * n)
-    if abs(det_inplane) < _EPS:
+    # Dimensionless in-plane determinant of the position-to-velocity block.
+    det_dimless = s * (4 * s - 3 * nt) + 4 * (1 - c) * (1 - c)
+    if abs(det_dimless) < _DET_EPS:
         raise ValueError("singular in-plane intercept geometry: no single-impulse intercept")
-    if abs(s) < _EPS:
+    if abs(s) < _SIN_EPS:
         raise ValueError(
             "singular intercept geometry (cross-track): no single-impulse intercept at this time"
         )
+    det_inplane = det_dimless / (n * n)
 
     b00 = s / n
     b01 = 2 * (1 - c) / n
@@ -180,6 +189,15 @@ def single_impulse_intercept(
     vz0 = -(c * z0) * n / s
 
     impulse = math.sqrt(vx0 * vx0 + vy0 * vy0 + vz0 * vz0)
+    # A single-impulse intercept cannot require more speed than the reference
+    # circular orbit itself. From n = sqrt(mu / r**3), the orbital speed is
+    # v = sqrt(mu / r) = (mu * n)**(1/3).
+    orbital_speed_km_s = (EARTH_MU_KM3_S2 * n) ** (1.0 / 3.0)
+    if not math.isfinite(impulse) or impulse > orbital_speed_km_s:
+        raise ValueError(
+            f"impulse {impulse:.3g} km/s exceeds the reference orbital speed "
+            f"({orbital_speed_km_s:.3g} km/s): no physical single-impulse intercept"
+        )
     return float(impulse), (float(x0), float(y0), float(z0), float(vx0), float(vy0), float(vz0))
 
 

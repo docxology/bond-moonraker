@@ -86,6 +86,36 @@ class TestProfileExposure:
         with pytest.raises(ValueError):
             profile_exposure(one_sample)
 
+    def test_decreasing_later_sample_rejected(self) -> None:
+        profile = TrainingProfile(
+            time_s=(0.0, 1.0, 0.5),
+            g_levels=(0.0, 6.0, 6.0),
+            peak_g=6.0,
+            sustain_duration_s=1.0,
+        )
+        with pytest.raises(ValueError, match="strictly increasing"):
+            profile_exposure(profile)
+
+    def test_non_uniform_spacing_rejected(self) -> None:
+        profile = TrainingProfile(
+            time_s=(0.0, 1.0, 10.0),
+            g_levels=(0.0, 6.0, 6.0),
+            peak_g=6.0,
+            sustain_duration_s=1.0,
+        )
+        with pytest.raises(ValueError, match="uniformly spaced"):
+            profile_exposure(profile)
+
+    def test_non_finite_time_sample_rejected(self) -> None:
+        profile = TrainingProfile(
+            time_s=(0.0, float("inf")),
+            g_levels=(0.0, 6.0),
+            peak_g=6.0,
+            sustain_duration_s=1.0,
+        )
+        with pytest.raises(ValueError, match="finite"):
+            profile_exposure(profile)
+
 
 class TestMaxSessions:
     def test_floor(self) -> None:

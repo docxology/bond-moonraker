@@ -159,28 +159,23 @@ def _build_orbit_figure(params: dict[str, Any] | None = None) -> Figure:
 
 
 def _build_centrifuge_figure(params: dict[str, Any] | None = None) -> Figure:
-    """Render the g-force training profile with tolerance envelope."""
+    """Render the g-force training profile with tolerance envelope.
+
+    The time-domain profile and the g-duration tolerance envelope have
+    different independent axes (time and peak g), so they are drawn on separate
+    panels rather than overlaid on one time axis.
+    """
     p = mission_params(params)
     centrifuge = compute_centrifuge(p)
     profile = centrifuge["profile"]
 
-    fig, ax = plt.subplots(figsize=(9, 5))
-    ax.plot(profile.time_s, profile.g_levels, color="#0072B2", linewidth=2.5, label="g-level")
-
-    # Tolerance envelope: maximum sustainable duration at each g.
-    g_points = [g / 10.0 for g in range(10, 100, 5)]
-    tol = [max_sustained_duration(g) for g in g_points]
-    ax2 = ax.twinx()
-    ax2.plot(g_points, tol, color="#D55E00", linestyle="--", linewidth=1.8, label="tolerance (s)")
-    ax2.axhline(
-        centrifuge["allowable_s"],
-        color="#009E73",
-        linestyle=":",
-        linewidth=1.5,
-        label="governing allowance",
+    fig, (ax, ax_env) = plt.subplots(
+        1,
+        2,
+        figsize=(11, 4.6),
+        gridspec_kw={"width_ratios": [2, 1]},
     )
-    ax2.set_ylabel("Max sustained duration (s)", color="#D55E00")
-
+    ax.plot(profile.time_s, profile.g_levels, color="#0072B2", linewidth=2.5, label="g-level")
     ax.axhline(profile.peak_g, color="#999999", linestyle=":", linewidth=1.2)
     ax.set_xlabel("Time (s)")
     ax.set_ylabel("G-level")
@@ -189,6 +184,25 @@ def _build_centrifuge_figure(params: dict[str, Any] | None = None) -> Figure:
         f"allowance {centrifuge['allowable_s']:.1f} s"
     )
     ax.grid(True, alpha=0.3)
+    ax.legend(loc="upper right", fontsize=8)
+
+    # Tolerance envelope: maximum sustainable duration at each peak g.
+    g_points = [g / 10.0 for g in range(10, 100, 5)]
+    tol = [max_sustained_duration(g) for g in g_points]
+    ax_env.plot(
+        g_points, tol, color="#D55E00", linestyle="--", linewidth=1.8, label="tolerance (s)"
+    )
+    ax_env.axhline(
+        centrifuge["allowable_s"],
+        color="#009E73",
+        linestyle=":",
+        linewidth=1.5,
+        label="governing allowance",
+    )
+    ax_env.set_xlabel("Peak g (g)")
+    ax_env.set_ylabel("Max sustained duration (s)", color="#D55E00")
+    ax_env.grid(True, alpha=0.3)
+    ax_env.legend(loc="upper right", fontsize=8)
     fig.tight_layout()
     return fig
 
