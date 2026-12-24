@@ -151,8 +151,10 @@ def single_impulse_intercept(
 
     Raises:
         ValueError: at geometric singularities (``t=0``, full orbital periods,
-            or intermediate in-plane degeneracies) where no single-impulse
-            intercept exists; the chaser must use a multi-burn strategy there.
+            intermediate in-plane degeneracies, or a half-period cross-track
+            geometry with a non-zero ``z0``) where no single-impulse intercept
+            exists; the chaser must use a multi-burn strategy there. A planar
+            half-period geometry (``z0 == 0``) is solvable and does not raise.
     """
     _require_n(n)
     _require_t(t)
@@ -172,10 +174,18 @@ def single_impulse_intercept(
     det_dimless = s * (4 * s - 3 * nt) + 4 * (1 - c) * (1 - c)
     if abs(det_dimless) < _DET_EPS:
         raise ValueError("singular in-plane intercept geometry: no single-impulse intercept")
+    # At a half-period phase the cross-track channel has no leverage over an
+    # out-of-plane offset: z(t) = -z0. A planar geometry needs no cross-track
+    # velocity; a non-zero z0 is genuinely unreachable with one impulse.
     if abs(s) < _SIN_EPS:
-        raise ValueError(
-            "singular intercept geometry (cross-track): no single-impulse intercept at this time"
-        )
+        if abs(z0) > _SIN_EPS:
+            raise ValueError(
+                "singular intercept geometry (cross-track): no single-impulse intercept "
+                "at this time"
+            )
+        vz0 = 0.0
+    else:
+        vz0 = -(c * z0) * n / s
     det_inplane = det_dimless / (n * n)
 
     b00 = s / n
@@ -186,7 +196,6 @@ def single_impulse_intercept(
     # v0 = -B^-1 (A r0): explicit 2x2 inverse.
     vx0 = -(b11 * ar_x - b01 * ar_y) / det_inplane
     vy0 = -(-b10 * ar_x + b00 * ar_y) / det_inplane
-    vz0 = -(c * z0) * n / s
 
     impulse = math.sqrt(vx0 * vx0 + vy0 * vy0 + vz0 * vz0)
     # A single-impulse intercept cannot require more speed than the reference

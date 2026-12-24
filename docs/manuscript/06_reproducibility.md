@@ -4,8 +4,9 @@
 
 Every module in this package is deterministic by construction:
 
-- The seven domain modules use only closed-form mathematics — CPM and greedy
-  time-cost crashing, Kepler's laws, the vis-viva and Tsiolkovsky relations, the
+- The seven domain modules use only closed-form mathematics — CPM and
+  minimum-cost (minimum-cut) time-cost crashing, Kepler's laws, the vis-viva
+  and Tsiolkovsky relations, the
   Clohessy–Wiltshire state transition, and the centrifuge physics — over a fixed
   parameter set. There is no RNG anywhere in `src/`, no wall-clock input to any
   computation, and no network or filesystem read inside the domain core.

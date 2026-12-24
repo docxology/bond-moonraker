@@ -101,14 +101,26 @@ class TestSingleImpulseIntercept:
         assert impulse > 0.0
 
     def test_singular_times_raise(self) -> None:
-        # t=0 and full-period geometry have no single-impulse intercept; the
-        # half-period geometry is also singular in the cross-track channel.
+        # t=0 and full-period geometry have no single-impulse intercept.
         with pytest.raises(ValueError):
             single_impulse_intercept(N, 0.0, (0.5, 2.0, 0.0))
         with pytest.raises(ValueError):
             single_impulse_intercept(N, PERIOD, (0.5, 2.0, 0.0))
-        with pytest.raises(ValueError):
-            single_impulse_intercept(N, PERIOD / 2.0, (0.5, 2.0, 0.0))
+
+    def test_planar_half_period_is_solvable(self) -> None:
+        """With z0 == 0 the cross-track channel is already zero and the solve is planar."""
+        t = PERIOD / 2.0
+        impulse, v0 = single_impulse_intercept(N, t, (0.5, 2.0, 0.0))
+        assert math.isfinite(impulse)
+        assert v0[5] == 0.0
+        final = cw_propagate(N, t, v0)
+        assert final[0] == pytest.approx(0.0, abs=1e-9)
+        assert final[1] == pytest.approx(0.0, abs=1e-9)
+        assert final[2] == pytest.approx(0.0, abs=1e-9)
+
+    def test_half_period_with_cross_track_offset_raises(self) -> None:
+        with pytest.raises(ValueError, match="cross-track"):
+            single_impulse_intercept(N, PERIOD / 2.0, (0.5, 2.0, 1.0))
 
     def test_near_period_geometry_raises(self) -> None:
         for dt in (1e-3, 1e-5, 1e-8):

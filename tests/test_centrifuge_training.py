@@ -1,5 +1,7 @@
 """Tests for moonraker.centrifuge_training — regimen planning and exposure."""
 
+import math
+
 import pytest
 
 from moonraker.centrifuge import TrainingProfile, build_training_profile
@@ -85,6 +87,20 @@ class TestProfileExposure:
         one_sample = TrainingProfile((0.0,), (0.0,), 0.0, 0.0)
         with pytest.raises(ValueError):
             profile_exposure(one_sample)
+
+    def test_builder_profile_with_non_decimal_step_is_accepted(self) -> None:
+        """A 3 Hz sample rate rounds times to 6 dp; the profile must still dose."""
+        profile = build_training_profile(
+            target_g=6.0,
+            radius_m=8.0,
+            sustain_s=12.0,
+            ramp_rate_g_per_s=0.5,
+            decay_rate_g_per_s=1.0,
+            sample_rate_hz=3.0,
+        )
+        exposure = profile_exposure(profile)
+        assert math.isfinite(exposure)
+        assert exposure > 0.0
 
     def test_decreasing_later_sample_rejected(self) -> None:
         profile = TrainingProfile(

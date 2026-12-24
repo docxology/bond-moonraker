@@ -38,7 +38,13 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    variables = generate_variables(_PROJECT_ROOT, require_analysis_outputs=not args.allow_draft)
+    try:
+        variables = generate_variables(
+            _PROJECT_ROOT, require_analysis_outputs=not args.allow_draft
+        )
+    except FileNotFoundError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     out_path = _PROJECT_ROOT / "output" / "data" / "manuscript_variables.json"
     save_variables(variables, out_path)
     write_resolved_manuscript_tree(_PROJECT_ROOT, variables)

@@ -2,7 +2,7 @@
 
 This file contains LaTeX packages and commands that are automatically injected into the document compilation process.
 
-> **Infrastructure Note**: This file is parsed by `infrastructure/rendering/latex_utils.py` and combined with the configuration output by `infrastructure/rendering/pdf_renderer.py` before final Pandoc execution to generate the physical PDF holding this text.
+> **Standalone note**: This package carries no `infrastructure/` rendering layer. The preamble is consumed by whatever Pandoc/LaTeX toolchain you invoke directly on the token-resolved manuscript under `output/manuscript/` (for example via `--include-in-header`); it is not parsed by any in-repository renderer.
 
 ```latex
 % Core mathematics

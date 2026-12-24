@@ -27,13 +27,16 @@ launch.
 **Time-cost crashing** (`schedule_crashing.py`) compresses the timeline when
 the deadline tightens. Every `CrashableActivity` carries a normal duration, a
 minimum (crashed) duration and a linear cost per minute saved.
-`crash_schedule` runs the classic greedy crash: it re-solves the CPM, picks the
-cheapest still-crashable activity currently carrying zero slack, and crashes it
-one minute at a time until the deadline is met or compression is exhausted. The
-crashable network is *derived* from `DRAX_HIJACK_TIMELINE` — durations and
-dependency edges are read from it, and only the crash limit and cost per minute
-are authored separately — so the crashed and uncrashed totals the results
-section subtracts are always measured on the same plan.
+`crash_schedule` runs the classic minimum-cut crash: at each step it solves a
+minimum s-t cut over the current critical network, with each critical
+activity's capacity equal to its per-minute crash cost, and crashes the whole
+cut together until the project shortens or a new path turns critical. Because
+the cut is priced once for the network, an activity lying on several critical
+paths is paid for once. The crashable network is *derived* from
+`DRAX_HIJACK_TIMELINE` — durations and dependency edges are read from it, and
+only the crash limit and cost per minute are authored separately — so the
+crashed and uncrashed totals the results section subtracts are always measured
+on the same plan.
 
 ## Space-station orbital logistics (`orbital_logistics.py`)
 

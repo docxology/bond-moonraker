@@ -35,6 +35,12 @@ __all__ = [
     "plan_training_cycle",
 ]
 
+#: ``build_training_profile`` stores its time samples rounded to six decimal
+#: places, so a genuinely uniform grid can exhibit intervals that differ from
+#: one another by twice that quantum. The uniformity guard tolerates exactly
+#: that quantization and nothing coarser.
+_TIME_ROUNDING_S = 1e-6
+
 
 def gor_tolerance_multiplier(
     onset_rate_g_per_s: float,
@@ -109,7 +115,7 @@ def profile_exposure(profile: TrainingProfile, baseline_g: float = 1.0) -> float
         raise ValueError("profile time samples must be strictly increasing")
     dt = time_s[1] - time_s[0]
     if any(
-        not math.isclose(b - a, dt, rel_tol=1e-9, abs_tol=1e-12)
+        not math.isclose(b - a, dt, rel_tol=1e-9, abs_tol=2.0 * _TIME_ROUNDING_S)
         for a, b in zip(time_s, time_s[1:], strict=False)
     ):
         raise ValueError("profile time samples must be uniformly spaced")

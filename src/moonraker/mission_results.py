@@ -167,12 +167,18 @@ def compute_remediation(params: dict[str, Any]) -> dict[str, Any]:
     """Canonical centrifuge remediation: the plateau that would certify the run.
 
     The DRAX plateau overruns the governing allowance, so the model's implied
-    fix is to hold the plateau at exactly the allowance. This factory makes that
-    recommendation a first-class, computed result instead of a number a reader
-    has to infer: it rebuilds the profile with ``sustain_s`` set to the
+    fix is to hold the plateau at the governing allowance. This factory makes
+    that recommendation a first-class, computed result instead of a number a
+    reader has to infer: it rebuilds the profile with ``sustain_s`` set to the
     allowance and returns whether the remediated run is certified by
     construction (``profile_is_safe`` under the same rules as
     :func:`compute_centrifuge`).
+
+    ``build_training_profile`` stores its plateau rounded to six decimals, so
+    the remediation plateau is floored onto that same grid: it can only round
+    *down* from the allowance, never above it. Without that, a target g whose
+    allowance lands just below a rounding boundary would produce a profile
+    that recomputes as unsafe.
 
     Returns:
         ``safe`` (True when the remediated profile passes), ``peak_g`` (the
@@ -183,10 +189,11 @@ def compute_remediation(params: dict[str, Any]) -> dict[str, Any]:
     allowable = base["allowable_s"]
     radius_m = float(params["centrifuge_radius_m"])
     target_g = float(params["centrifuge_target_g"])
+    plateau = math.floor(allowable * 1_000_000.0) / 1_000_000.0
     certified = build_training_profile(
         target_g=target_g,
         radius_m=radius_m,
-        sustain_s=allowable,
+        sustain_s=plateau,
         ramp_rate_g_per_s=float(params["ramp_rate_g_per_s"]),
         decay_rate_g_per_s=float(params["decay_rate_g_per_s"]),
     )
@@ -200,8 +207,8 @@ def compute_remediation(params: dict[str, Any]) -> dict[str, Any]:
         "profile": certified,
         "safe": safe,
         "peak_g": certified.peak_g,
-        "sustain_s": allowable,
-        "reduction_s": base["profile"].sustain_duration_s - allowable,
+        "sustain_s": plateau,
+        "reduction_s": base["profile"].sustain_duration_s - plateau,
     }
 
 

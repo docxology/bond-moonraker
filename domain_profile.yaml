@@ -1,7 +1,6 @@
 domain: specialized_agent_mission
 display_name: Moonraker DRAX Mission Software
 required_packages:
-  - numpy
   - matplotlib
   - pyyaml
   - bond-api

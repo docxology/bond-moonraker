@@ -26,6 +26,8 @@ Then cite in prose with `@fig:timeline` (narrative) or `[@fig:orbit]`
 | `#fig:timeline` | `../figures/timeline_critical_path.png` |
 | `#fig:orbit` | `../figures/orbit_period_windows.png` |
 | `#fig:centrifuge` | `../figures/centrifuge_g_profile.png` |
+| `#fig:hohmann` | `../figures/hohmann_transfer.png` |
+| `#fig:training` | `../figures/training_weekly_load.png` |
 
 ## Citations
 

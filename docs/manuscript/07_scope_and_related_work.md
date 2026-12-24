@@ -49,9 +49,10 @@ the power-law fit in `centrifuge.max_sustained_duration`.
 | +Gz exposure dosing (GOR scaling implemented but unpublished) | `centrifuge_training.py` | Burton (1988) [@burton1988] |
 
 The time-cost crashing trade-off is the cost extension of the same Kelley &
-Walker scheduling work that introduces CPM. This package implements the greedy
-crash along the critical path rather than the equivalent linear programme; for
-the strictly linear per-minute cost structure used here the two agree.
+Walker scheduling work that introduces CPM. This package implements the exact
+minimum-cut crash over the critical network, which for the strictly linear
+per-minute cost structure used here is the optimum of the corresponding linear
+programme.
 
 Within the BOND suite, `moonraker` is the orbital-logistics package. Adjacent
 packages model neighbouring physics — orbital capture and hidden-base discovery

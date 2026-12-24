@@ -20,17 +20,21 @@ def main() -> int:
 
     Mission parameters come from ``docs/manuscript/config.yaml``, the same
     source the flagship runner and the manuscript token map read, so this CLI
-    can never report a verdict that contradicts the published artifacts.
+    can never report a verdict that contradicts the published artifacts. The
+    provider's own run status is reported separately from the mission verdict:
+    ``SHUTTLE_FEASIBLE`` (computed from the config) is the verdict.
     """
     brief = PROVIDER.brief()
     plan = PROVIDER.plan(brief)
     outcome = PROVIDER.execute(plan)
-    print(f"success: {outcome.success}")
+    params = load_mission_config(_PROJECT_ROOT)
+    results = compute_mission_results(params)
+    print(f"provider plan executed: {outcome.success}")
     if outcome.provenance:
         print(f"provenance: seed={outcome.provenance.seed}")
         print(f"  hash={outcome.provenance.input_hash[:16]}...")
-    params = load_mission_config(_PROJECT_ROOT)
-    results = compute_mission_results(params)
+    print(f"mission feasible: {results['SHUTTLE_FEASIBLE']}")
+    print(f"mission margin min: {results['SHUTTLE_MARGIN_MIN']}")
     print("DRAX mission results:")
     print(json.dumps(results, indent=2, sort_keys=True))
     return 0

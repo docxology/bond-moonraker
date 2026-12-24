@@ -80,7 +80,7 @@ def generate_variables(
             msg = (
                 "strict mode requires "
                 + str(results_file)
-                + "; run scripts/execute.py first (or pass --allow-draft)"
+                + "; run scripts/run_mission.py first (or pass --allow-draft)"
             )
             raise FileNotFoundError(msg)
 

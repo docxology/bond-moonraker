@@ -8,6 +8,7 @@ from moonraker.schedule_crashing import (
     CrashableActivity,
     CrashResult,
     _crashable_from_timeline,
+    _min_cut_activities,
     activities_by_name,
     crash_schedule,
 )
@@ -61,15 +62,29 @@ class TestCrashSchedule:
         assert result.original_duration_min == pytest.approx(57.0)
         assert result.final_duration_min == pytest.approx(50.0)
         assert result.feasible is True
-        assert result.total_cost == pytest.approx(23.0)
+        assert result.total_cost == pytest.approx(20.0)
         assert set(result.crashed) == {
             "infiltrate_launch_tower",
-            "neutralise_shuttle_crew",
-            "spoof_telemetry",
+            "rendezvous_drax_station",
         }
         assert result.crashed["infiltrate_launch_tower"] == pytest.approx(4.0)
-        assert result.crashed["neutralise_shuttle_crew"] == pytest.approx(3.0)
-        assert result.crashed["spoof_telemetry"] == pytest.approx(3.0)
+        assert result.crashed["rendezvous_drax_station"] == pytest.approx(3.0)
+
+    def test_shared_critical_activity_is_paid_for_once(self) -> None:
+        """Two critical paths sharing an activity: crash the shared phase instead.
+
+        A greedy cheapest-critical-activity rule pays separately on both paths;
+        the minimum cut crashes the shared phase once, which is strictly cheaper.
+        """
+        network = (
+            CrashableActivity("shared", 10.0, 5.0, 1.5),
+            CrashableActivity("left", 10.0, 8.0, 2.0, ("shared",)),
+            CrashableActivity("right", 10.0, 8.0, 2.0, ("shared",)),
+        )
+        result = crash_schedule(network, 15.0)
+        assert result.final_duration_min == pytest.approx(15.0)
+        assert result.total_cost == pytest.approx(7.5)
+        assert result.crashed == {"shared": 5.0}
 
     def test_infeasible_deadline(self) -> None:
         result = crash_schedule(DRAX_CRASH_OPTIONS, 40.0)
@@ -145,6 +160,10 @@ class TestHelpers:
     def test_unknown_name_raises(self) -> None:
         with pytest.raises(KeyError):
             activities_by_name(DRAX_CRASH_OPTIONS, "ghost")
+
+    def test_min_cut_handles_empty_critical_network(self) -> None:
+        assert _min_cut_activities((), {}, {}) == []
+        assert _min_cut_activities((("a",), ()), {"a": 1.0}, {"a": 2.0}) == ["a"]
 
     def test_crash_result_validation(self) -> None:
         with pytest.raises(ValueError):
