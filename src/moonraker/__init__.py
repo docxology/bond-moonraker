@@ -94,6 +94,8 @@ from .shuttle_ops import (
     timeline_feasibility,
 )
 
+__version__ = "0.2.0"
+
 __all__ = [
     "G0_MS2",
     "EARTH_MU_KM3_S2",
