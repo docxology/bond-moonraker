@@ -26,7 +26,7 @@ Deliberately **not** modelled:
   cumulative fatigue between sessions.
 - Stochastic activity durations. The hijack network is deterministic CPM with no
   PERT-style distribution over phase durations, so there is no confidence
-  interval on the {{SHUTTLE_TOTAL_MIN}}-minute total.
+  interval on the 57.0-minute total.
 - Onset-rate credit in the training regimen. `centrifuge_training` implements
   `gor_tolerance_multiplier`, but nothing published consumes it: the reported
   allowance and session count are onset-rate–independent (see §Methodology).

@@ -7,28 +7,28 @@ All parameters live in `manuscript/config.yaml` → `mission:` and are read by
 
 | Parameter | Value | Consumed by |
 |---|---|---|
-| Hijack point of no return | {{CONFIG_DEADLINE_MIN}} min | `shuttle_ops` |
-| Tightened crash deadline | {{CONFIG_CRASH_DEADLINE_MIN}} min | `schedule_crashing` |
-| Station altitude | {{CONFIG_STATION_ALTITUDE_KM}} km | `orbital_logistics` |
-| Crew | {{CONFIG_CREW}} | `orbital_logistics` |
-| Resupply capacity | {{CONFIG_CAPACITY_KG}} kg | `orbital_logistics` |
-| Per-capita consumption | {{CONFIG_RATE_KG_PERSON_DAY}} kg/person/day | `orbital_logistics` |
-| Resupply cadence | {{CONFIG_RESUPPLY_INTERVAL_DAYS}} days | `orbital_logistics` |
-| Parking-orbit altitude | {{CONFIG_PARK_ALTITUDE_KM}} km | `orbital_transfer` |
-| Engine specific impulse | {{CONFIG_TRANSFER_ISP_S}} s | `orbital_transfer` |
-| Resupply dry mass | {{CONFIG_TRANSFER_DRY_MASS_KG}} kg | `orbital_transfer` |
-| Deorbit target perigee | {{CONFIG_DEORBIT_PERIGEE_KM}} km | `orbital_transfer` |
-| Intercept time | {{CONFIG_RENDEZVOUS_INTERCEPT_S}} s | `rendezvous` |
-| Centrifuge arm | {{CONFIG_CENTRIFUGE_RADIUS_M}} m | `centrifuge` |
-| Centrifuge target g | {{CONFIG_TARGET_G}} g | `centrifuge` |
-| Sustained plateau | {{CONFIG_SUSTAIN_S}} s | `centrifuge` |
-| Ramp / decay rate | {{CONFIG_RAMP_RATE_G_PER_S}} / {{CONFIG_DECAY_RATE_G_PER_S}} g/s | `centrifuge` |
-| Peak-g ceiling | {{CONFIG_G_LIMIT}} g | `centrifuge` |
-| Procedural plateau ceiling | {{CONFIG_DURATION_LIMIT_S}} s | `centrifuge` |
-| Tolerance safety margin | {{CONFIG_MARGIN_PCT}}% | `centrifuge` |
-| Daily exposure cap | {{CONFIG_TRAINING_DAILY_CAP_GS}} g·s | `centrifuge_training` |
-| Weekly exposure cap | {{CONFIG_TRAINING_WEEKLY_CAP_GS}} g·s | `centrifuge_training` |
-| Planned sessions per week | {{CONFIG_TRAINING_SESSIONS}} | `centrifuge_training` |
+| Hijack point of no return | 60.0 min | `shuttle_ops` |
+| Tightened crash deadline | 50.0 min | `schedule_crashing` |
+| Station altitude | 350.0 km | `orbital_logistics` |
+| Crew | 6 | `orbital_logistics` |
+| Resupply capacity | 5400.0 kg | `orbital_logistics` |
+| Per-capita consumption | 2.0 kg/person/day | `orbital_logistics` |
+| Resupply cadence | 6.0 days | `orbital_logistics` |
+| Parking-orbit altitude | 200.0 km | `orbital_transfer` |
+| Engine specific impulse | 300.0 s | `orbital_transfer` |
+| Resupply dry mass | 2500.0 kg | `orbital_transfer` |
+| Deorbit target perigee | 100.0 km | `orbital_transfer` |
+| Intercept time | 1200.0 s | `rendezvous` |
+| Centrifuge arm | 8.0 m | `centrifuge` |
+| Centrifuge target g | 6.0 g | `centrifuge` |
+| Sustained plateau | 12.0 s | `centrifuge` |
+| Ramp / decay rate | 0.5 / 1.0 g/s | `centrifuge` |
+| Peak-g ceiling | 9.0 g | `centrifuge` |
+| Procedural plateau ceiling | 30.0 s | `centrifuge` |
+| Tolerance safety margin | 20.0% | `centrifuge` |
+| Daily exposure cap | 150.0 g·s | `centrifuge_training` |
+| Weekly exposure cap | 400.0 g·s | `centrifuge_training` |
+| Planned sessions per week | 4 | `centrifuge_training` |
 
 These values are shared, single-source parameters; the manuscript consumes them
 via token injection from `moonraker/manuscript_variables.py`, never as
@@ -46,7 +46,7 @@ uv run python scripts/z_generate_manuscript_variables.py  # tokens + resolved tr
 
 ## Software environment
 
-- Python {{PYTHON_VERSION}} on {{PLATFORM}}.
+- Python 3.15.2 on Darwin.
 - Declared dependencies: `matplotlib`, `pyyaml`, and `bond-api` (the frozen
   BOND suite protocol); `numpy` is pulled transitively by matplotlib and is not
   imported by any module in this package.

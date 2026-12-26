@@ -16,7 +16,8 @@ keywords:
 - space-station resupply
 - reproducible research
 license: MIT
-message: "If you use this software, please cite it using the metadata from this file."
-title: "Moonraker: DRAX — Special-Agent Mission Software"
+message: If you use this software, please cite it using the metadata from this file.
+title: 'Moonraker: DRAX — Special-Agent Mission Software'
 type: software
 version: 0.2.0
+repository-code: https://github.com/docxology/bond-moonraker

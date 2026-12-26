@@ -1,7 +1,7 @@
 # Abstract
 
-**{{BOND_TITLE}}** — {{BOND_SUBTITLE}}. Mission codename **{{CONFIG_CODENAME}}**,
-modelled on the 1979 film *{{CONFIG_FILM}}*, is a deterministic special-agent
+**Moonraker: DRAX — Special-Agent Mission Software** — Critical-Path Hijack Timelining and Crashing, Orbital Logistics and Resupply Rendezvous, and Certification of Centrifuge G-Force Training. Mission codename **DRAX**,
+modelled on the 1979 film *Moonraker*, is a deterministic special-agent
 mission-software package. It operationalises the DRAX mission across three
 concept areas: the space-shuttle hijack as a critical-path timeline (including
 minimum-cost schedule crashing), Drax space-station orbital logistics (Kepler
@@ -10,25 +10,25 @@ its propellant budget, and a Clohessy–Wiltshire rendezvous), and the centrifug
 g-force training programme (the g-tolerance envelope plus an exposure-capped
 weekly regimen).
 
-The shuttle hijack plan completes in **{{SHUTTLE_TOTAL_MIN}} minutes** across
-**{{SHUTTLE_NUM_PHASES}} phases**, feasible within the {{CONFIG_DEADLINE_MIN}}
-point of no return (margin **{{SHUTTLE_MARGIN_MIN}} min**), and can be crashed
-to a **{{CRASH_DEADLINE_MIN}}-minute** deadline at a cost of
-**{{CRASH_TOTAL_COST}}**. The DRAX station at {{CONFIG_STATION_ALTITUDE_KM}} km
-has an orbital period of {{ORBIT_PERIOD_S}} s and admits up to
-**{{ORBIT_SUSTAINABLE_CREW}}** per resupply cycle as a logistics ceiling (the
-station's own crew is {{CONFIG_CREW}}) on the configured cadence. A
-Hohmann resupply transfer costs **{{TRANSFER_TOTAL_DV_KMS}} km/s** over
-**{{TRANSFER_TIME_MIN}} minutes**, needing **{{TRANSFER_PROPELLANT_KG}} kg** of
+The shuttle hijack plan completes in **57.0 minutes** across
+**8 phases**, feasible within the 60.0
+point of no return (margin **3.0 min**), and can be crashed
+to a **50.0-minute** deadline at a cost of
+**20.0**. The DRAX station at 350.0 km
+has an orbital period of 5483.6 s and admits up to
+**450** per resupply cycle as a logistics ceiling (the
+station's own crew is 6) on the configured cadence. A
+Hohmann resupply transfer costs **0.0874 km/s** over
+**44.9 minutes**, needing **238.2 kg** of
 propellant; the final Clohessy–Wiltshire approach requires a
-**{{RENDEZVOUS_IMPULSE_M_S}} m/s** impulse. The **{{CENTRIFUGE_PEAK_G}} g**
-training profile is **{{CENTRIFUGE_VERDICT}}**: its {{CONFIG_SUSTAIN_S}} s
-plateau overruns the **{{CENTRIFUGE_ALLOWABLE_S}} s** tolerance allowance by
-**{{CENTRIFUGE_EXCEEDANCE_S}} s**. At the weekly level the exposure caps still
-admit **{{TRAINING_RECOMMENDED}}** sessions of
-**{{TRAINING_PER_SESSION_GS}} g·s**.
+**1.875 m/s** impulse. The **6.0 g**
+training profile is **not certified**: its 12.0 s
+plateau overruns the **7.26 s** tolerance allowance by
+**4.74 s**. At the weekly level the exposure caps still
+admit **4** sessions of
+**97.5 g·s**.
 
 Every result is a closed-form, deterministic computation — no random draws, no
 external calls, no wall clock — enforcing the suite's reproducibility contract.
-Manuscript dated {{MANUSCRIPT_DATE}}, rendered on Python {{PYTHON_VERSION}}
-({{PLATFORM}}).
+Manuscript dated 2026-08-05, rendered on Python 3.15.2
+(Darwin).
