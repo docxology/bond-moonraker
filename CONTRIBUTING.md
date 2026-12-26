@@ -1,4 +1,4 @@
-# Contributing to compliance-bond-moonraker
+# Contributing to bond-moonraker
 
 1. Read [AGENTS.md](AGENTS.md) and [docs/repository-standard.md](docs/repository-standard.md).
 2. Create a focused branch from `main`.

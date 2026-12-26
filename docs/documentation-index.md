@@ -1,4 +1,4 @@
-# Documentation index — compliance-bond-moonraker
+# Documentation index — bond-moonraker
 
 | Document | Purpose |
 | --- | --- |
