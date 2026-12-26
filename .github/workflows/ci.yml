@@ -9,16 +9,32 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  checks:
+    name: Tests, lint, format, types, vendor
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: '3.12'
-      - name: Run tests
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install pytest pyyaml
-          python -m pytest -q
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          python-version: "3.15"
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --frozen --extra dev
+      - name: Vendor provenance
+        run: uv run --no-sync python scripts/vendor.py --check
+      - name: Tests and coverage
+        run: uv run --no-sync pytest tests/ --cov=src --cov-fail-under=90
+      - name: Lint
+        run: uv run --no-sync ruff check src scripts tests
+      - name: Format
+        run: uv run --no-sync ruff format --check src scripts tests
+      - name: Type check
+        run: uv run --no-sync mypy src scripts

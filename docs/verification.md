@@ -1,4 +1,4 @@
-# Verification — compliance-bond-moonraker
+# Verification — bond-moonraker
 
 Run these checks from a clean checkout:
 
