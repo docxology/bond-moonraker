@@ -21,7 +21,7 @@ finish equals the successor's earliest start). The network is validated before
 solving — duplicate names, dangling prerequisites and dependency cycles are
 rejected by a Kahn-style strip — so a malformed timeline fails loudly instead
 of producing a plausible schedule. `timeline_feasibility` then checks the plan
-against the shuttle's point of no return, {{CONFIG_DEADLINE_MIN}} minutes from
+against the shuttle's point of no return, 60.0 minutes from
 launch.
 
 **Time-cost crashing** (`schedule_crashing.py`) compresses the timeline when
@@ -45,7 +45,7 @@ with $a = R_\oplus + h$; the circular speed is $v = \sqrt{\mu/a}$. Orbits per
 day divide the sidereal day by $T$. Ground launch windows open at each
 half-period plane crossing and stay open for the usable pass at a minimum
 elevation. `windows_in_horizon` then keeps only the windows that both open and
-close inside a launch planning horizon of {{CONFIG_LAUNCH_HORIZON_H}} hours,
+close inside a launch planning horizon of 4.0 hours,
 giving
 $n = \lfloor (H - t_{\text{pass}}) / (T/2) \rfloor + 1$, or zero when the
 horizon is shorter than one pass. The reported window count is that filtered
@@ -53,10 +53,10 @@ number: it falls as the station climbs and rises with the horizon, and no
 parameter names it directly. The consumables model is linear:
 `consumables_days = capacity /
 (crew × per-capita rate)`, and `sustainable_crew` floors the largest crew that
-survives the {{CONFIG_RESUPPLY_INTERVAL_DAYS}}-day resupply cadence.
+survives the 6.0-day resupply cadence.
 
 **Orbital transfer** (`orbital_transfer.py`) flies the resupply from a
-{{CONFIG_PARK_ALTITUDE_KM}}-km parking orbit up to the station with the
+200.0-km parking orbit up to the station with the
 Hohmann transfer: two tangential burns sized by the vis-viva equation
 $v = \sqrt{\mu(2/r - 1/a)}$, a half-ellipse transfer time
 $t = \pi\sqrt{a^3/\mu}$ [@hohmann1925], and a deterministic phase-wait that
@@ -80,7 +80,7 @@ geometric singularities where a single-impulse transfer is impossible).
 
 Centripetal acceleration maps to g via $g = (2\pi\,\mathrm{rpm}/60)^2 r / g_0$.
 `build_training_profile` produces a ramp → sustain → decay g-level trace at
-{{CONFIG_RAMP_RATE_G_PER_S}} g/s up and {{CONFIG_DECAY_RATE_G_PER_S}} g/s down.
+0.5 g/s up and 1.0 g/s down.
 A deterministic power-law tolerance envelope $t = \min(800\,g^{-2.5},\,60)$
 bounds the sustainable duration, following the shape of the classical +Gz
 tolerance curves [@stoll1956human].
@@ -88,10 +88,10 @@ tolerance curves [@stoll1956human].
 `profile_is_safe` then adjudicates the plateau against **two** independent
 ceilings and reports the tighter one as the governing allowance: the
 *physiological* ceiling — the envelope at peak g, derated by a
-{{CONFIG_MARGIN_PCT}}% safety margin — and the *procedural* ceiling
-{{CONFIG_DURATION_LIMIT_S}} s, the longest plateau the training protocol
+20.0% safety margin — and the *procedural* ceiling
+30.0 s, the longest plateau the training protocol
 permits irrespective of tolerance. A separate
-peak-g ceiling of {{CONFIG_G_LIMIT}} g rejects the run outright. Both duration
+peak-g ceiling of 9.0 g rejects the run outright. Both duration
 ceilings are live: `tests/test_centrifuge.py` demonstrates a run that clears
 physiology and is refused on procedure alone. The verdict for the DRAX profile
 is reported in §Results and is *not* asserted here.

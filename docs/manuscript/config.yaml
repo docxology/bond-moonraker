@@ -1,57 +1,45 @@
-# PROJECT BOND — moonraker (Moonraker, 1979) · mission codename DRAX
-# Loaded by src/moonraker/manuscript_variables.py (paper/authors/keywords/mission)
-# and by scripts/z_generate_manuscript_variables.py.
-
 paper:
-  title: "Moonraker: DRAX — Special-Agent Mission Software"
-  subtitle: "Critical-Path Hijack Timelining and Crashing, Orbital Logistics and Resupply Rendezvous, and Certification of Centrifuge G-Force Training"
-  version: "0.2.0"
-  date: "2026-08-05"
-
+  title: 'Moonraker: DRAX — Special-Agent Mission Software'
+  subtitle: Critical-Path Hijack Timelining and Crashing, Orbital Logistics and Resupply
+    Rendezvous, and Certification of Centrifuge G-Force Training
+  version: 0.2.0
+  date: '2026-08-05'
 authors:
-  - name: "Daniel Ari Friedman"
-    orcid: "0000-0001-6232-9096"
-    email: "daniel@activeinference.institute"
-    affiliation: "Active Inference Institute"
-    corresponding: true
-
-# Film identity — this package models Moonraker's DRAX mission.
-film: "Moonraker"
-codename: "DRAX"
-
+- name: Daniel Ari Friedman
+  orcid: 0000-0001-6232-9096
+  email: daniel@activeinference.institute
+  affiliation: Active Inference Institute
+  corresponding: true
+film: Moonraker
+codename: DRAX
 publication:
-  # No DOI or publication record; the repository itself is public.
-  repository_url: "https://github.com/docxology/bond-moonraker"
-  journal: "PROJECT BOND · film suite"
-
+  repository_url: https://github.com/docxology/bond-moonraker
+  journal: PROJECT BOND · film suite
+  github_repository: docxology/bond-moonraker
 keywords:
-  - "space-shuttle hijack timeline"
-  - "critical path method"
-  - "time-cost schedule crashing"
-  - "space-station orbital logistics"
-  - "Kepler orbital mechanics"
-  - "launch windows"
-  - "Hohmann transfer"
-  - "Tsiolkovsky rocket equation"
-  - "Clohessy-Wiltshire rendezvous"
-  - "centrifuge g-force training"
-  - "+Gz tolerance envelope"
-  - "exposure-capped training regimen"
-  - "space-station resupply"
-  - "reproducible research"
-
+- space-shuttle hijack timeline
+- critical path method
+- time-cost schedule crashing
+- space-station orbital logistics
+- Kepler orbital mechanics
+- launch windows
+- Hohmann transfer
+- Tsiolkovsky rocket equation
+- Clohessy-Wiltshire rendezvous
+- centrifuge g-force training
+- +Gz tolerance envelope
+- exposure-capped training regimen
+- space-station resupply
+- reproducible research
 metadata:
-  license: "MIT"
-  language: "en"
-
-# Mission parameter block — consumed by mission_results.py and
-# manuscript_variables.py. Numeric values here are the single source of truth.
+  license: MIT
+  language: en
 mission:
-  deadline_min: 60.0        # shuttle's point of no return (minutes from launch)
+  deadline_min: 60.0
   station_altitude_km: 350.0
-  launch_horizon_h: 4.0     # launch planning horizon; bounds the usable window count
+  launch_horizon_h: 4.0
   crew: 6
-  capacity_kg: 5400.0       # consumables mass carried by a resupply
+  capacity_kg: 5400.0
   rate_kg_per_person_day: 2.0
   resupply_interval_days: 6.0
   centrifuge_target_g: 6.0
@@ -61,16 +49,24 @@ mission:
   decay_rate_g_per_s: 1.0
   g_limit: 9.0
   duration_limit_s: 30.0
-  centrifuge_margin_fraction: 0.2   # reserved fraction of the +Gz tolerance envelope
-  # Orbital transfer / rendezvous (phase-4 deepening).
+  centrifuge_margin_fraction: 0.2
   park_altitude_km: 200.0
   transfer_isp_s: 300.0
   transfer_dry_mass_kg: 2500.0
   deorbit_perigee_km: 100.0
   rendezvous_intercept_s: 1200.0
-  # Centrifuge training regimen (phase-4 deepening).
   training_daily_cap_g_s: 150.0
   training_weekly_cap_g_s: 400.0
   training_sessions_per_week: 4
-  # Schedule crashing (phase-4 deepening).
   crash_deadline_min: 50.0
+files:
+- 00_abstract.md
+- 01_introduction.md
+- 02_methodology.md
+- 03_results.md
+- 04_conclusion.md
+- 05_experimental_setup.md
+- 06_reproducibility.md
+- 07_scope_and_related_work.md
+- 99_references.md
+- preamble.md
