@@ -9,7 +9,7 @@ python -m pytest -q
 | Surface | Verified by |
 | --- | --- |
 | Tests | `python -m pytest -q` |
-| Manuscript sources | files listed in `docs/manuscript/config.yaml` exist, are non-empty, and contain no unresolved placeholders |
+| Manuscript sources | `PYTHONPATH=src python .github/scripts/check_manuscript.py` checks the listed sections with PyYAML and rejects placeholders left after substitution |
 | Documentation | `docs/` pages and local links resolve |
 | Versioning | version `0.2.0` is consistent across metadata files |
 

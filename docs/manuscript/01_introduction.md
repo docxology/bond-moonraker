@@ -1,12 +1,12 @@
 # Introduction
 
-*Moonraker* (1979) sends special agent James Bond to intercept Hugo
+*{{CONFIG_FILM}}* (1979) sends special agent James Bond to intercept Hugo
 Drax's plan to destroy humanity from his private space station. Beneath the
 set-pieces — a shuttle hijacked at a NASA launch tower, Drax's orbital station
 with its centrifuge room, and the g-force chamber where Bond trains — lies a
 computational core this package makes rigorous and reproducible.
 
-**Moonraker: DRAX — Special-Agent Mission Software** (codename **DRAX**) turns those set-pieces
+**{{BOND_TITLE}}** (codename **{{CONFIG_CODENAME}}**) turns those set-pieces
 into three concept areas, carried by seven pure domain modules.
 
 **1 · The shuttle hijack.** `moonraker.shuttle_ops` models the takeover as an
