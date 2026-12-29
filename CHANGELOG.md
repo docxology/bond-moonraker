@@ -6,6 +6,12 @@ All notable changes to `bond-moonraker` are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Restored live manuscript tokens for the DRAX inputs, environment and
+  results. Validation checks the substituted prose and a regression changes
+  station altitude to verify that the published orbital period follows it.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

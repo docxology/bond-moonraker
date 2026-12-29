@@ -4,7 +4,8 @@
 Checks `docs/manuscript/config.yaml`, every listed section, `references.bib`,
 unresolved placeholders, and source SHA-256 digests. When
 `output/manuscript/render_manifest.json` exists, verifies its recorded hashes.
-Uses only the Python standard library so it can run in any repository CI.
+For tokenized sections, the package and PyYAML must be importable. The
+substitution runs in memory and all hashes cover the original sources.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from pathlib import Path
 
 try:
     import yaml
-except ImportError:  # pragma: no cover - stdlib fallback is exercised in CI
+except ImportError:  # Plain manuscripts can still use the stdlib fallback.
     yaml = None  # type: ignore[assignment]
 
 PLACEHOLDER = re.compile(r"\{\{[^{}]+\}\}|<<[A-Z][A-Z0-9_]+>>")
@@ -248,6 +249,7 @@ def validate_sources(root: Path) -> tuple[list[str], list[str], dict[str, str]]:
     placeholders: list[str] = []
     escaping: list[str] = []
     hashes: dict[str, str] = {}
+    variables: dict[str, str] | None = None
     for name in names:
         candidate = (base / name).resolve()
         try:
@@ -259,6 +261,24 @@ def validate_sources(root: Path) -> tuple[list[str], list[str], dict[str, str]]:
             missing.append(name)
             continue
         text = candidate.read_text(encoding="utf-8", errors="replace")
+        if "{{" in text:
+            if variables is None:
+                try:
+                    from moonraker.manuscript_variables import generate_variables
+
+                    variables = generate_variables(project_root=root)
+                except (
+                    ImportError,
+                    OSError,
+                    KeyError,
+                    TypeError,
+                    ValueError,
+                    YAML_ERROR,
+                ) as error:
+                    check("manuscript.variables", str(error), ok=False)
+                    variables = {}
+            for key, value in variables.items():
+                text = text.replace("{{" + key + "}}", value)
         if PLACEHOLDER.search(text):
             placeholders.append(name)
         hashes[name] = sha256(candidate)

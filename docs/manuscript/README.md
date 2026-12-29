@@ -36,7 +36,15 @@ pipeline:
 To add a token: add a key in `generate_variables()` (or, for a computed metric,
 in `mission_results.compute_mission_results()`), use it in a section, and the
 live cross-reference test (`test_all_manuscript_tokens_are_generated`) will
-enforce that every section token exists.
+enforce that every section token exists. It also requires the core result
+tokens in the abstract and results and checks the other sections that use
+live values. Reproducibility instructions and bibliography contain no model
+measurements. A separate test changes the station altitude and checks the
+rendered setup and orbital period.
+
+Run `PYTHONPATH=src python .github/scripts/check_manuscript.py` with PyYAML
+to validate the listed sources in memory. [Render](#render) describes the
+strict build, including the required mission results.
 
 Two cautions learned here. **Never write a literal `{{...}}` example inside a
 numbered section** — the cross-reference test reads it as a real token and
