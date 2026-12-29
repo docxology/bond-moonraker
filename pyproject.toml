@@ -10,7 +10,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "moonraker"
-version = "0.2.0"
+version = "2026.12.29"
 license = {text = "MIT"}
 description = "DRAX: special-agent mission software — shuttle hijack timelining, orbital logistics, centrifuge g-profiles"
 authors = [

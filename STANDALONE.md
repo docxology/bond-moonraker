@@ -11,7 +11,7 @@ clone resolves without a sibling checkout. The repository is published at
 
 - Package: `moonraker` (film *Moonraker*, 1979)
 - Mission codename: `DRAX`
-- Version: `0.2.0`
+- Version: `2026.12.29`
 - License: MIT
 - Suite: PROJECT BOND (bond-api, bond-orchestrator, bond-utilities, + film
   packages)
