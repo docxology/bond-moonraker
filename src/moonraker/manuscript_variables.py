@@ -22,6 +22,7 @@ from typing import Any
 
 import yaml
 
+from . import __version__
 from .mission_results import MISSION_DEFAULTS, compute_mission_results
 
 __all__ = [
@@ -98,7 +99,7 @@ def generate_variables(
     variables: dict[str, str] = {
         "BOND_TITLE": str(paper.get("title", "Moonraker: DRAX")),
         "BOND_SUBTITLE": str(paper.get("subtitle", "Special-Agent Mission Software")),
-        "BOND_VERSION": str(paper.get("version", "0.2.0")),
+        "BOND_VERSION": str(paper.get("version", __version__)),
         "CONFIG_AUTHOR": str(authors[0].get("name", "Daniel Ari Friedman"))
         if authors
         else "Daniel Ari Friedman",

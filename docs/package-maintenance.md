@@ -1,6 +1,6 @@
 # Maintain the moonraker package
 
-The distribution at this revision is `moonraker` 0.2.0, with
+The distribution at this revision is `moonraker` 2026.12.29, with
 Python compatibility `>=3.11`. This checkout selects Python 3.15 in [`.python-version`](../.python-version).
 [Project metadata](../pyproject.toml) declares the package and compatibility.
 [The lockfile](../uv.lock) records resolved dependency versions and sources.

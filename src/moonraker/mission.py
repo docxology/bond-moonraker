@@ -42,6 +42,7 @@ from bond_api.protocol import (
 )
 from bond_api.registry import GadgetRegistry
 
+from . import __version__ as _package_version
 from .mission_results import MISSION_DEFAULTS
 
 __all__ = ["FILM", "CODENAME", "GADGETS", "MissionProvider", "PROVIDER", "provider"]
@@ -49,7 +50,7 @@ __all__ = ["FILM", "CODENAME", "GADGETS", "MissionProvider", "PROVIDER", "provid
 #: Package identity consumed by provenance and the orchestrator.
 FILM = "moonraker"
 CODENAME = "DRAX"
-_PACKAGE_VERSION = "0.2.0"
+_PACKAGE_VERSION = _package_version
 _SEED = 23
 
 #: Re-exported alongside the module for the orchestrator's convenience.
